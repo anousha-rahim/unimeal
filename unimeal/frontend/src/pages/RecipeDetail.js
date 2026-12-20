@@ -54,7 +54,7 @@ function StarRow({ value, size = 16, onSelect }) {
 function RecipeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, token, formatPrice } = useAuth();
+  const { user, token, formatPrice, isMaintainer } = useAuth();
   const { addToast } = useToast();
   const { getTempRecipe, updateTempRecipe, deleteTempRecipe } = useTempRecipes();
   const { addNotification } = useNotifications();
@@ -467,8 +467,9 @@ function RecipeDetail() {
               }} style={pillBtn(false)}>
                 🔗 Share
               </button>
-              {/* Show Edit/Delete for the recipe's author — backend uses created_by, temp recipes use user_id */}
-              {user && (recipe.created_by === user.id || recipe.user_id === user.id || recipe._isTemp) && (
+              {/* Edit/Delete for the recipe's author (REC-7); team recipes (no author) for data maintainers (DAT-2) */}
+              {user && (recipe.created_by === user.id || recipe.user_id === user.id || recipe._isTemp
+                        || (isMaintainer && recipe.created_by == null && !recipe.user_id)) && (
                 <>
                   <button onClick={openEdit} style={{ ...pillBtn(false), borderColor: "var(--um-sage-deep)", color: "var(--um-sage-deep)" }}>
                     ✏️ Edit

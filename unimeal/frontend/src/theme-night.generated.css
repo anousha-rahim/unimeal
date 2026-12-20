@@ -316,14 +316,11 @@
 .um-night .um-add-recipe-layout-wrap {
   background: #2A231C;
 }
-.um-night .um-inner-page > div[style*="linear-gradient(180deg, .um-night var(--um-paper-deep)"] {
+.um-night .um-inner-page > div[style*="linear-gradient(180deg, var(--um-paper-deep)"] {
   background: #2A231C !important;
 }
 .um-night .um-inner-page .um-nav:not(.is-scrolled) {
   background: rgba(42,35,28,0.88) !important;
-}
-.um-night 245, .um-night 236, .um-night 1)"], .um-night 245, .um-night 236, .um-night 1)"] {
-  background: rgba(42,35,28,0.98) !important;
 }
 .um-night .toast-info {
   background: var(--um-ink, #0F0C09);

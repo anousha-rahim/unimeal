@@ -95,9 +95,32 @@ def night_value(prop, val):
     return None
 
 
+def split_selectors(selectors):
+    """Split a selector list at top-level commas only, not inside
+    [attr="..."], quotes or parentheses such as rgba(250,245,236,1)."""
+    parts, buf, depth, quote = [], "", 0, None
+    for ch in selectors:
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(buf)
+            buf = ""
+            continue
+        buf += ch
+    parts.append(buf)
+    return parts
+
+
 def prefix(selectors):
     out = []
-    for s in selectors.split(","):
+    for s in split_selectors(selectors):
         s = s.strip()
         if not s or ".um-dark" in s or ".um-night" in s or s.startswith("@") or "%" in s or s in ("from", "to"):
             continue

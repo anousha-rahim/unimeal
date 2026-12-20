@@ -33,7 +33,8 @@ function Login() {
   // logging in (e.g. a Group Kitchen invite). Only same-site paths are allowed.
   const params = new URLSearchParams(window.location.search);
   const nextParam = params.get("next") || "";
-  const afterAuth = /^\/(?![/\\])/.test(nextParam) ? nextParam : "/recipes";
+  const hasNext = /^\/(?![/\\])/.test(nextParam);
+  const afterAuth = hasNext ? nextParam : "/recipes";
   const [mode, setMode] = useState(params.get("mode") === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,7 +69,8 @@ function Login() {
       const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/auth/login`, { email, password });
       login(res.data.user, res.data.token);
       addToast(`Welcome back, ${res.data.user.display_name || "Chef"}!`, "success");
-      navigate(afterAuth);
+      // Data maintainers start in their console (DAT-2)
+      navigate(!hasNext && res.data.user.role === "maintainer" ? "/admin" : afterAuth);
     } catch (err) {
       setError(err.response?.data?.error || "Login failed. Please try again.");
     }

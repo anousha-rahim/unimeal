@@ -8,7 +8,7 @@ import { useNotifications } from "../context/NotificationContext";
 import SetBudgetModal from "./SetBudgetModal";
 import { useTheme } from "../context/ThemeContext";
 
-const DARK_HERO_PATHS  = ["/meal-planner", "/shopping-list", "/add-recipe", "/custom-meal-plan", "/group", "/admin"];
+const DARK_HERO_PATHS  = ["/meal-planner", "/shopping-list", "/add-recipe", "/custom-meal-plan", "/group"];
 const DARK_HERO_EXACT  = [];
 
 function Navbar() {
@@ -108,7 +108,7 @@ function Navbar() {
             {user && <li><Link to="/shopping-list" className={isActive("/shopping-list")}>Shopping</Link></li>}
             {user && <li><Link to="/group"         className={location.pathname.startsWith("/group") ? "um-nav-link active" : "um-nav-link"}>Group</Link></li>}
             {user && <li><Link to="/add-recipe"    className={isActive("/add-recipe")}>Add Recipe</Link></li>}
-            {isMaintainer && <li><Link to="/admin/prices" className={isActive("/admin/prices")}>Prices</Link></li>}
+            {isMaintainer && <li><Link to="/admin" className="um-nav-console" title="Open the maintainer console">Maintainer console</Link></li>}
           </ul>
 
           <div className="um-nav-user" style={{ marginRight: "-0.25rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -310,7 +310,7 @@ function Navbar() {
               {user && <Link to="/meal-planner"  className="um-drawer-link" onClick={() => setMenuOpen(false)}>Weekly Planner</Link>}
               {user && <Link to="/shopping-list" className="um-drawer-link" onClick={() => setMenuOpen(false)}>Shopping List</Link>}
               {user && <Link to="/group"         className="um-drawer-link" onClick={() => setMenuOpen(false)}>Group Kitchen</Link>}
-              {isMaintainer && <Link to="/admin/prices" className="um-drawer-link" onClick={() => setMenuOpen(false)}>Ingredient Prices</Link>}
+              {isMaintainer && <Link to="/admin" className="um-drawer-link" onClick={() => setMenuOpen(false)}>🛠 Maintainer console</Link>}
               {user && <Link to="/add-recipe"    className="um-drawer-link" onClick={() => setMenuOpen(false)}>+ Add Recipe</Link>}
               {user && <Link to="/custom-meal-plan" className="um-drawer-link" onClick={() => setMenuOpen(false)}>Custom Meal Plan</Link>}
               {user && <Link to="/profile"   className="um-drawer-link" onClick={() => setMenuOpen(false)}>My Profile</Link>}

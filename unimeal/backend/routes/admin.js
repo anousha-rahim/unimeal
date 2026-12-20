@@ -143,4 +143,87 @@ router.post("/ingredients/:id/verify", async (req, res) => {
   }
 });
 
+// ==========================================
+// GET /api/admin/overview
+// Maintainer console home: what needs attention in the price database (DAT-4)
+// and what has changed recently (DAT-1).
+// ==========================================
+router.get("/overview", async (req, res) => {
+  try {
+    const days = await staleDays();
+    const UNVERIFIED = "(i.verified_by IS NULL OR i.verified_by LIKE 'Seed estimate%')";
+    const [counts, recipes, users, recent, oldest] = await Promise.all([
+      pool.query(
+        `SELECT COUNT(*)::int AS ingredients,
+                COUNT(*) FILTER (WHERE CURRENT_DATE - i.price_updated_at > $1)::int AS stale,
+                COUNT(*) FILTER (WHERE ${UNVERIFIED})::int AS unverified
+           FROM ingredients i`, [days]),
+      pool.query(
+        `SELECT COUNT(*) FILTER (WHERE r.created_by IS NULL)::int AS team,
+                COUNT(*) FILTER (WHERE r.created_by IS NOT NULL)::int AS student,
+                COUNT(*) FILTER (WHERE r.created_by IS NULL AND EXISTS (
+                   SELECT 1 FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id
+                    WHERE ri.recipe_id = r.id AND (CURRENT_DATE - i.price_updated_at > $1 OR ${UNVERIFIED})))::int AS team_needing_check
+           FROM recipes r`, [days]),
+      pool.query(`SELECT COUNT(*) FILTER (WHERE role = 'maintainer')::int AS maintainers,
+                         COUNT(*) FILTER (WHERE role IS DISTINCT FROM 'maintainer')::int AS students
+                    FROM users`),
+      pool.query(
+        `SELECT i.id, i.name, i.unit, i.price_per_unit, i.verified_by,
+                TO_CHAR(i.price_updated_at, 'YYYY-MM-DD') AS price_updated_at
+           FROM ingredients i
+          WHERE NOT ${UNVERIFIED}
+          ORDER BY i.price_updated_at DESC, i.id DESC
+          LIMIT 6`),
+      pool.query(
+        `SELECT i.id, i.name, i.unit, i.price_per_unit, (CURRENT_DATE - i.price_updated_at) AS age_days,
+                (SELECT COUNT(*) FROM recipe_ingredients ri WHERE ri.ingredient_id = i.id)::int AS recipe_count
+           FROM ingredients i
+          WHERE ${UNVERIFIED} OR CURRENT_DATE - i.price_updated_at > $1
+          ORDER BY recipe_count DESC, i.price_updated_at ASC
+          LIMIT 6`, [days]),
+    ]);
+    res.json({
+      stale_price_days: days,
+      ingredients: counts.rows[0],
+      recipes: recipes.rows[0],
+      users: users.rows[0],
+      recent_updates: recent.rows,
+      check_next: oldest.rows,
+    });
+  } catch (err) {
+    console.error("Admin overview error:", err.message);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+// ==========================================
+// GET /api/admin/recipes
+// Team recipes with how trustworthy their cost is: how many of their
+// ingredients have out-of-date or unverified prices (DAT-2, DAT-3).
+// ==========================================
+router.get("/recipes", async (req, res) => {
+  try {
+    const days = await staleDays();
+    const result = await pool.query(
+      `SELECT r.id, r.title, r.cuisine, r.servings, r.cost_per_serving, r.image_url,
+              COUNT(ri.id)::int AS ingredient_count,
+              COUNT(ri.id) FILTER (WHERE CURRENT_DATE - i.price_updated_at > $1)::int AS stale_count,
+              COUNT(ri.id) FILTER (WHERE i.verified_by IS NULL OR i.verified_by LIKE 'Seed estimate%')::int AS unverified_count,
+              TO_CHAR(MIN(i.price_updated_at), 'YYYY-MM-DD') AS oldest_price
+         FROM recipes r
+         LEFT JOIN recipe_ingredients ri ON ri.recipe_id = r.id
+         LEFT JOIN ingredients i ON i.id = ri.ingredient_id
+        WHERE r.created_by IS NULL
+        GROUP BY r.id
+        ORDER BY r.title`,
+      [days]
+    );
+    res.json({ stale_price_days: days, recipes: result.rows });
+  } catch (err) {
+    console.error("Admin list recipes error:", err.message);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
 module.exports = router;
