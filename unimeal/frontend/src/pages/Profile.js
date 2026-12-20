@@ -724,7 +724,7 @@ function Profile() {
                 value={deletePassword}
                 onChange={e => setDeletePassword(e.target.value)}
                 autoComplete="current-password"
-                style={{ width: "100%", boxSizing: "border-box", marginTop: "0.35rem" }}
+                style={{ width: "100%", boxSizing: "border-box", marginTop: "0.35rem", border: "2px solid var(--um-border, rgba(42,30,18,0.25))", borderRadius: "10px" }}
               />
               {deleteError && (
                 <p style={{ fontSize: "0.85rem", color: "var(--um-terracotta)", marginTop: "0.5rem" }}>{deleteError}</p>
