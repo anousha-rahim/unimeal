@@ -1,5 +1,7 @@
 // DAT-2: give a user the data maintainer role.
 // Usage: npm run make-maintainer -- someone@example.com
+// Read backend/.env, the same settings the server uses
+require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
 const pool = require("../config/db");
 
 const email = process.argv[2];
