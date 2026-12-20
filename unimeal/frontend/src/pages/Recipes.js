@@ -453,6 +453,7 @@ function Recipes() {
 
   const cuisineOptions = [
     { value: "", label: "Any cuisine" },
+    { value: "Pakistani", label: "Pakistani" },
     { value: "Italian", label: "Italian" },
     { value: "Chinese", label: "Chinese" },
     { value: "British", label: "British" },
@@ -585,6 +586,24 @@ function Recipes() {
             <FilterDropdown label="Any diet"   options={dietOptions} value={dietary}    onChange={setDietary} />
             <PriceFilter    value={maxCost}    onChange={setMaxCost} />
             <MealTypePills  value={mealType}   onChange={setMealType} />
+
+            {/* One-tap filter for local recipes */}
+            <button
+              type="button"
+              aria-pressed={cuisine === "Pakistani"}
+              onClick={() => setCuisine(c => (c === "Pakistani" ? "" : "Pakistani"))}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: "0.4rem",
+                padding: "0.55rem 1.1rem", borderRadius: "999px",
+                border: `2px solid ${cuisine === "Pakistani" ? "#01411C" : "rgba(42,30,18,0.25)"}`,
+                background: cuisine === "Pakistani" ? "#01411C" : "var(--um-cream)",
+                color: cuisine === "Pakistani" ? "#fff" : "var(--um-ink)",
+                fontFamily: "var(--um-sans)", fontSize: "0.85rem", fontWeight: 600,
+                cursor: "pointer", transition: "all 0.2s", whiteSpace: "nowrap",
+              }}
+            >
+              🇵🇰 Pakistani{cuisine === "Pakistani" ? " ✓" : ""}
+            </button>
 
             {/* More filters toggle */}
             <button
