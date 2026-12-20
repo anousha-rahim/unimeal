@@ -77,9 +77,9 @@ function FilterDropdown({ label, options, value, onChange }) {
 function PriceFilter({ value, onChange }) {
   const { formatPrice, currencySymbol } = useAuth();
   const [open, setOpen] = useState(false);
-  const [localPrice, setLocalPrice] = useState(10);
+  const [localPrice, setLocalPrice] = useState(1000);
   const wrapRef = useRef(null);
-  const MAX = 10;
+  const MAX = 1000; // PKR per serving
 
   React.useEffect(() => { if (!value) setLocalPrice(MAX); }, [value]);
 
@@ -119,7 +119,7 @@ function PriceFilter({ value, onChange }) {
         }}>
           <p style={{ fontFamily: "var(--um-script)", fontSize: "1.4rem", color: "var(--um-terracotta)", lineHeight: 1, margin: "0 0 0.2rem" }}>budget</p>
           <h4 style={{ fontFamily: "var(--um-serif)", fontSize: "1.1rem", color: "var(--um-ink)", margin: "0 0 1rem" }}>Per serving</h4>
-          <input type="range" min="0.5" max={MAX} step="0.25"
+          <input type="range" min="50" max={MAX} step="25"
             value={localPrice}
             onChange={e => setLocalPrice(parseFloat(e.target.value))}
             onMouseUp={e => onChange(parseFloat(e.target.value))}
@@ -127,9 +127,9 @@ function PriceFilter({ value, onChange }) {
             style={{ width: "100%", accentColor: "#B95A3A" }}
           />
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.2em", color: "rgba(42,30,18,0.55)", marginTop: "0.5rem" }}>
-            <span>{formatPrice(0.50)}</span>
+            <span>{formatPrice(50)}</span>
             <span style={{ color: "#B95A3A", fontWeight: 700 }}>{formatPrice(localPrice)}</span>
-            <span>{formatPrice(10)}+</span>
+            <span>{formatPrice(MAX)}+</span>
           </div>
           <button type="button" onClick={() => { onChange(""); setLocalPrice(MAX); setOpen(false); }}
             style={{ marginTop: "1rem", width: "100%", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.2em", color: "rgba(42,30,18,0.5)", background: "none", border: "none", borderTop: "1px dashed rgba(42,30,18,0.25)", paddingTop: "0.75rem", cursor: "pointer" }}
@@ -211,8 +211,8 @@ function RecipeFlipCard({ recipe, index, onSave, token }) {
 
   const costColor = () => {
     const c = parseFloat(recipe.cost_per_serving);
-    if (c <= 0.90) return "var(--um-sage)";
-    if (c <= 1.30) return "var(--um-mustard)";
+    if (c <= 320) return "var(--um-sage)";     // PKR per serving
+    if (c <= 460) return "var(--um-mustard)";
     return "var(--um-ink)";
   };
 
@@ -344,7 +344,7 @@ function Recipes() {
   // Restore filters from sessionStorage on back-navigation
   const restoreFilters = () => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem("recipes-filters") || "{}");
+      const saved = JSON.parse(sessionStorage.getItem("recipes-filters-pkr") || "{}");
       return saved;
     } catch { return {}; }
   };
@@ -368,7 +368,7 @@ function Recipes() {
 
   // Persist filters to sessionStorage whenever they change
   useEffect(() => {
-    sessionStorage.setItem("recipes-filters", JSON.stringify({ search, cuisine, difficulty, maxCost, dietary, mealType, minRating }));
+    sessionStorage.setItem("recipes-filters-pkr", JSON.stringify({ search, cuisine, difficulty, maxCost, dietary, mealType, minRating }));
   }, [search, cuisine, difficulty, maxCost, dietary, mealType, minRating]);
 
   // Re-fetch when navigating back to this page (catches server-side adds/deletes)
@@ -446,7 +446,7 @@ function Recipes() {
   const clearAll = () => {
     setSearch(""); setCuisine(""); setDifficulty(""); setMaxCost("");
     setDietary(""); setMealType([]); setMinRating(""); setShowSuggestions(false);
-    sessionStorage.removeItem("recipes-filters");
+    sessionStorage.removeItem("recipes-filters-pkr");
   };
 
   const anyFilterActive = search || cuisine || difficulty || maxCost || dietary || mealType.length > 0 || minRating;

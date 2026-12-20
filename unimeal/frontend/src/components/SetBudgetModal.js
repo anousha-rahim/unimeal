@@ -2,22 +2,24 @@ import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { useAuth } from "../context/AuthContext";
 
+// Weekly budgets in PKR (BUD-1)
 const PRESETS = [
-  { label: "Under £15",  value: 14 },
-  { label: "£15–£25",    value: 22 },
-  { label: "£25–£40",    value: 32 },
-  { label: "£40+",       value: 50 },
+  { label: "Rs 3,000",  value: 3000 },
+  { label: "Rs 5,000",  value: 5000 },
+  { label: "Rs 8,000",  value: 8000 },
+  { label: "Rs 12,000", value: 12000 },
 ];
-const MIN = 5;
-const MAX = 100;
+const MIN = 1000;
+const MAX = 20000;
+const DEFAULT_BUDGET = 5000;
 
 function SetBudgetModal({ open, onClose, currentBudget, onSave }) {
   const { formatPrice } = useAuth();
-  const [localBudget, setLocalBudget] = useState(currentBudget || 25);
+  const [localBudget, setLocalBudget] = useState(currentBudget || DEFAULT_BUDGET);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (open) setLocalBudget(currentBudget || 25);
+    if (open) setLocalBudget(currentBudget || DEFAULT_BUDGET);
   }, [open, currentBudget]);
 
   if (!open) return null;
@@ -32,7 +34,7 @@ function SetBudgetModal({ open, onClose, currentBudget, onSave }) {
 
   const handleInputChange = (e) => {
     const v = parseFloat(e.target.value);
-    if (!isNaN(v) && v >= 1 && v <= 200) setLocalBudget(v);
+    if (!isNaN(v) && v >= 1 && v <= 100000) setLocalBudget(v);
   };
 
   const modal = (
@@ -75,7 +77,7 @@ function SetBudgetModal({ open, onClose, currentBudget, onSave }) {
         {/* Big number display */}
         <div style={{ textAlign: "center", margin: "0 0 1.25rem" }}>
           <span style={{ fontFamily: "var(--um-font-serif)", fontSize: "3.5rem", fontWeight: 700, color: "var(--um-ink)", lineHeight: 1 }}>
-            {formatPrice(localBudget, { decimals: 0 })}
+            {formatPrice(localBudget)}
           </span>
           <span style={{ fontSize: "1rem", color: "var(--um-ink-muted)", marginLeft: "0.5rem" }}>/week</span>
         </div>
@@ -83,15 +85,15 @@ function SetBudgetModal({ open, onClose, currentBudget, onSave }) {
         {/* Slider */}
         <input
           type="range"
-          min={MIN} max={MAX} step={0.5}
+          min={MIN} max={MAX} step={100}
           value={localBudget}
           onChange={e => setLocalBudget(parseFloat(e.target.value))}
           style={{ width: "100%", accentColor: "var(--um-terracotta)", marginBottom: "0.4rem" }}
         />
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--um-ink-muted)", marginBottom: "1.25rem" }}>
-          <span>£{MIN}</span>
-          <span>£50</span>
-          <span>£{MAX}</span>
+          <span>{formatPrice(MIN)}</span>
+          <span>{formatPrice(10000)}</span>
+          <span>{formatPrice(MAX)}</span>
         </div>
 
         {/* Quick-pick pills */}
@@ -123,9 +125,9 @@ function SetBudgetModal({ open, onClose, currentBudget, onSave }) {
             or type a number:
           </label>
           <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flex: 1 }}>
-            <span style={{ fontFamily: "var(--um-font-serif)", color: "var(--um-ink)", fontSize: "1.1rem" }}>£</span>
+            <span style={{ fontFamily: "var(--um-font-serif)", color: "var(--um-ink)", fontSize: "1.1rem" }}>Rs</span>
             <input
-              type="number" min={1} max={200} step={1}
+              type="number" min={100} max={100000} step={100}
               value={Math.round(localBudget)}
               onChange={handleInputChange}
               className="um-nb-input"

@@ -6,10 +6,11 @@ import { useToast } from "../components/Toast";
 import LoadingScreen from "../components/LoadingScreen";
 
 const BUDGET_OPTIONS = [
-  { label: "Very tight — under £10/week", sublabel: "(≈ £0.48/serving)", value: 1.50 },
-  { label: "Budget — £10–£20/week",       sublabel: "(≈ £0.48–£0.95/serving)", value: 3.00 },
-  { label: "Comfortable — £20–£30/week",  sublabel: "(≈ £0.95–£1.43/serving)", value: 4.50 },
-  { label: "Flexible — over £30/week",    sublabel: "(£1.43+/serving)", value: 999 },
+  // value = maximum PKR per serving; weekly figure assumes 21 meals
+  { label: "Very tight — up to Rs 250 a meal",  sublabel: "(≈ Rs 5,000/week)",  value: 250 },
+  { label: "Budget — up to Rs 500 a meal",      sublabel: "(≈ Rs 10,500/week)", value: 500 },
+  { label: "Comfortable — up to Rs 800 a meal", sublabel: "(≈ Rs 17,000/week)", value: 800 },
+  { label: "Flexible — any price",              sublabel: "(no limit)",         value: 100000 },
 ];
 
 const TIME_OPTIONS = [

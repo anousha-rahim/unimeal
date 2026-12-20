@@ -56,12 +56,12 @@ router.get("/:week_start", async (req, res) => {
 
     const plan = planResult.rows[0];
 
-    // Get all entries with recipe details
+    // Get all entries with recipe details (mess meals have no recipe: MES-1)
     const entriesResult = await pool.query(
-      `SELECT mpe.id, mpe.day_of_week, mpe.meal_slot,
+      `SELECT mpe.id, mpe.day_of_week, mpe.meal_slot, mpe.is_mess,
               r.id as recipe_id, r.title, r.cost_per_serving, r.prep_time, r.difficulty, r.image_url
        FROM meal_plan_entries mpe
-       JOIN recipes r ON mpe.recipe_id = r.id
+       LEFT JOIN recipes r ON mpe.recipe_id = r.id
        WHERE mpe.meal_plan_id = $1
        ORDER BY
          CASE mpe.day_of_week
@@ -74,13 +74,21 @@ router.get("/:week_start", async (req, res) => {
       [plan.id]
     );
 
-    // Calculate total estimated cost for the week
-    const totalCost = entriesResult.rows.reduce((sum, entry) => sum + parseFloat(entry.cost_per_serving), 0);
+    // Weekly total in PKR; mess meals are not counted (MES-2)
+    const totalCost = entriesResult.rows
+      .filter(entry => !entry.is_mess)
+      .reduce((sum, entry) => sum + parseFloat(entry.cost_per_serving || 0), 0);
+
+    // DAT-5: totals are estimates, shown with the date prices last changed
+    const pricesResult = await pool.query(
+      "SELECT TO_CHAR(MAX(price_updated_at), 'YYYY-MM-DD') AS prices_updated_at FROM ingredients"
+    );
 
     res.json({
       ...plan,
       entries: entriesResult.rows,
-      total_cost: Math.round(totalCost * 100) / 100,
+      total_cost: Math.round(totalCost),
+      prices_updated_at: pricesResult.rows[0].prices_updated_at,
     });
   } catch (err) {
     console.error("Get meal plan error:", err.message);
@@ -90,12 +98,19 @@ router.get("/:week_start", async (req, res) => {
 
 // ==========================================
 // POST /api/meal-plans/:id/entries
-// Add a recipe to a meal plan slot
+// Add a recipe to a meal plan slot, or mark the slot as a mess meal
+// Body: { recipe_id, day_of_week, meal_slot } or { is_mess: true, day_of_week, meal_slot }
 // ==========================================
 router.post("/:id/entries", async (req, res) => {
   try {
     const meal_plan_id = req.params.id;
-    const { recipe_id, day_of_week, meal_slot } = req.body;
+    const { day_of_week, meal_slot } = req.body;
+    const is_mess = req.body.is_mess === true;
+    const recipe_id = is_mess ? null : req.body.recipe_id;
+
+    if (!is_mess && !recipe_id) {
+      return res.status(400).json({ error: "Choose a recipe or mark the slot as a mess meal." });
+    }
 
     // Verify the meal plan belongs to this user
     const plan = await pool.query(
@@ -115,17 +130,17 @@ router.post("/:id/entries", async (req, res) => {
     if (existing.rows.length > 0) {
       // Replace the existing entry
       await pool.query(
-        "UPDATE meal_plan_entries SET recipe_id = $1 WHERE id = $2",
-        [recipe_id, existing.rows[0].id]
+        "UPDATE meal_plan_entries SET recipe_id = $1, is_mess = $2 WHERE id = $3",
+        [recipe_id, is_mess, existing.rows[0].id]
       );
       res.json({ message: "Meal slot updated." });
     } else {
       // Insert new entry
       await pool.query(
-        "INSERT INTO meal_plan_entries (meal_plan_id, recipe_id, day_of_week, meal_slot) VALUES ($1, $2, $3, $4)",
-        [meal_plan_id, recipe_id, day_of_week, meal_slot]
+        "INSERT INTO meal_plan_entries (meal_plan_id, recipe_id, day_of_week, meal_slot, is_mess) VALUES ($1, $2, $3, $4, $5)",
+        [meal_plan_id, recipe_id, day_of_week, meal_slot, is_mess]
       );
-      res.status(201).json({ message: "Recipe added to meal plan." });
+      res.status(201).json({ message: is_mess ? "Marked as a mess meal." : "Recipe added to meal plan." });
     }
   } catch (err) {
     console.error("Add entry error:", err.message);

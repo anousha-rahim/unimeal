@@ -174,7 +174,7 @@ function AddRecipe() {
                 }}>
                   <p className="um-script" style={{ color: "var(--um-terracotta)", fontSize: "1.1rem" }}>budget friendly</p>
                   <p style={{ fontSize: "0.85rem", color: "var(--um-ink-muted)", marginTop: "0.35rem" }}>
-                    Recipes under £2/serving are highlighted in our listings — great for engagement!
+                    Recipes at Rs 320 or less per serving get a green price tag in our listings.
                   </p>
                 </div>
               </div>
@@ -216,12 +216,12 @@ function AddRecipe() {
 
                   <div className="um-nb-row">
                   <div className="um-nb-field">
-                      <label className="um-nb-label">Cost per Serving (£) <span className="um-required">*</span></label>
+                      <label className="um-nb-label">Cost per Serving (Rs) <span className="um-required">*</span></label>
                       <input type="number" className="um-nb-input" name="cost_per_serving"
-                        step="0.01" placeholder="1.50" value={form.cost_per_serving} onChange={handleChange} />
+                        step="1" placeholder="200" value={form.cost_per_serving} onChange={handleChange} />
                       {/* Helper text */}
                       <p style={{ fontSize: "0.75rem", color: "var(--um-ink-muted)", marginTop: "0.3rem", lineHeight: 1.4 }}>
-                        e.g. if a pasta dish costs £3 total and feeds 2, enter £1.50.{" "}
+                        e.g. if a pot of daal costs Rs 600 in total and feeds 3, enter Rs 200.{" "}
                         <button type="button" onClick={() => setShowCalc(s => !s)}
                           style={{ background: "none", border: "none", color: "var(--um-terracotta)", cursor: "pointer", fontFamily: "var(--um-sans)", fontSize: "0.75rem", fontWeight: 700, padding: 0, textDecoration: "underline" }}>
                           {showCalc ? "Hide calculator" : "Use calculator"}
@@ -230,12 +230,12 @@ function AddRecipe() {
                       {/* Inline calculator */}
                       {showCalc && (
                         <div style={{ marginTop: "0.5rem", padding: "0.75rem", background: "rgba(185,90,58,0.06)", borderRadius: "8px", border: "1px solid rgba(185,90,58,0.2)", display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", fontSize: "0.85rem" }}>
-                          <span style={{ color: "var(--um-ink-muted)" }}>Total cost £</span>
-                          <input type="number" min="0" step="0.01" placeholder="3.00" value={calcTotal}
+                          <span style={{ color: "var(--um-ink-muted)" }}>Total cost Rs</span>
+                          <input type="number" min="0" step="1" placeholder="600" value={calcTotal}
                             onChange={e => {
                               setCalcTotal(e.target.value);
                               const t = parseFloat(e.target.value), s = parseFloat(calcServings || form.servings);
-                              if (t > 0 && s > 0) handleChange({ target: { name: "cost_per_serving", value: (t / s).toFixed(2) } });
+                              if (t > 0 && s > 0) handleChange({ target: { name: "cost_per_serving", value: String(Math.round(t / s)) } });
                             }}
                             style={{ width: "70px", padding: "0.3rem 0.5rem", border: "1px solid rgba(42,30,18,0.2)", borderRadius: "6px", fontFamily: "var(--um-sans)", fontSize: "0.85rem" }}
                           />
@@ -244,11 +244,11 @@ function AddRecipe() {
                             onChange={e => {
                               setCalcServings(e.target.value);
                               const t = parseFloat(calcTotal), s = parseFloat(e.target.value);
-                              if (t > 0 && s > 0) handleChange({ target: { name: "cost_per_serving", value: (t / s).toFixed(2) } });
+                              if (t > 0 && s > 0) handleChange({ target: { name: "cost_per_serving", value: String(Math.round(t / s)) } });
                             }}
                             style={{ width: "60px", padding: "0.3rem 0.5rem", border: "1px solid rgba(42,30,18,0.2)", borderRadius: "6px", fontFamily: "var(--um-sans)", fontSize: "0.85rem" }}
                           />
-                          {form.cost_per_serving && <span style={{ color: "var(--um-terracotta)", fontWeight: 700 }}>= £{form.cost_per_serving}/serving</span>}
+                          {form.cost_per_serving && <span style={{ color: "var(--um-terracotta)", fontWeight: 700 }}>= Rs {form.cost_per_serving}/serving</span>}
                         </div>
                       )}
                     </div>

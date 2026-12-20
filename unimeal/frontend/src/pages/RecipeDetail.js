@@ -55,7 +55,7 @@ function StarRow({ value, size = 16, onSelect }) {
 function RecipeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, token } = useAuth();
+  const { user, token, formatPrice } = useAuth();
   const { dark } = useTheme();
   const { addToast } = useToast();
   const { getTempRecipe, updateTempRecipe, deleteTempRecipe } = useTempRecipes();
@@ -382,7 +382,7 @@ function RecipeDetail() {
     { icon: "🌍", label: "Cuisine", value: recipe.cuisine || "—" },
     { icon: "📊", label: "Level", value: recipe.difficulty ? recipe.difficulty.charAt(0).toUpperCase() + recipe.difficulty.slice(1) : "—" },
     { icon: "🥗", label: "Diet", value: recipe.is_vegan ? "Vegan" : recipe.is_vegetarian ? "Vegetarian" : "Omnivore" + (recipe.is_gluten_free ? " · GF" : "") },
-    { icon: "💷", label: "Per serving", value: `£${parseFloat(recipe.cost_per_serving || 0).toFixed(2)}` },
+    { icon: "💰", label: "Per serving", value: formatPrice(recipe.cost_per_serving) },
   ];
 
   return (
@@ -830,8 +830,8 @@ function RecipeDetail() {
               </div>
               <div style={{ display: "flex", gap: "1rem" }}>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--um-ink-mute)", display: "block", marginBottom: "0.35rem" }}>Cost per Serving (£)</label>
-                  <input type="number" step="0.01" value={editForm.cost_per_serving} onChange={e => setEditForm(f => ({ ...f, cost_per_serving: e.target.value }))}
+                  <label style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--um-ink-mute)", display: "block", marginBottom: "0.35rem" }}>Cost per Serving (Rs)</label>
+                  <input type="number" step="1" value={editForm.cost_per_serving} onChange={e => setEditForm(f => ({ ...f, cost_per_serving: e.target.value }))}
                     style={{ width: "100%", boxSizing: "border-box", padding: "0.65rem 0.85rem", border: "1.5px solid rgba(42,30,18,0.2)", borderRadius: "8px", fontFamily: "var(--um-sans)", fontSize: "0.95rem", color: "var(--um-ink)", background: "var(--um-warm-white)" }} />
                 </div>
                 <div style={{ flex: 1 }}>

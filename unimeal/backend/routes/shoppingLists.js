@@ -137,6 +137,15 @@ router.get("/:mealPlanId", async (req, res) => {
 
     list.items = itemsResult.rows;
 
+    // DAT-5: show the total as an estimate with the date prices last changed
+    const pricesResult = await pool.query(
+      `SELECT TO_CHAR(MAX(i.price_updated_at), 'YYYY-MM-DD') AS prices_updated_at
+         FROM shopping_list_items sli JOIN ingredients i ON i.id = sli.ingredient_id
+        WHERE sli.shopping_list_id = $1`,
+      [list.id]
+    );
+    list.prices_updated_at = pricesResult.rows[0].prices_updated_at;
+
     res.json(list);
   } catch (err) {
     console.error("Get shopping list error:", err.message);
@@ -152,9 +161,17 @@ router.patch("/items/:itemId/check", async (req, res) => {
   try {
     const { itemId } = req.params;
 
+    // SEC-3: only toggle items on a list that belongs to this user
     const result = await pool.query(
-      "UPDATE shopping_list_items SET is_checked = NOT is_checked WHERE id = $1 RETURNING *",
-      [itemId]
+      `UPDATE shopping_list_items sli
+          SET is_checked = NOT sli.is_checked
+         FROM shopping_lists sl
+         JOIN meal_plans mp ON mp.id = sl.meal_plan_id
+        WHERE sli.id = $1
+          AND sli.shopping_list_id = sl.id
+          AND mp.user_id = $2
+        RETURNING sli.*`,
+      [itemId, req.user.id]
     );
 
     if (result.rows.length === 0) {

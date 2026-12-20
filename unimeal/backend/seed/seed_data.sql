@@ -4,34 +4,34 @@
 -- ============================================
 
 -- ============================================
--- INGREDIENTS (with nutrition per 100g and prices)
+-- INGREDIENTS (nutrition per 100g; prices in PKR per 100 g/ml or per item)
 -- ============================================
 INSERT INTO ingredients (name, category, calories, protein, carbs, fat, fibre, price_per_unit, unit) VALUES
-('pasta', 'pantry', 131, 5.0, 25.0, 1.1, 1.8, 0.80, 'g'),
-('tinned chopped tomatoes', 'pantry', 17, 0.9, 3.0, 0.1, 0.7, 0.40, 'g'),
-('garlic', 'produce', 149, 6.4, 33.1, 0.5, 2.1, 0.30, 'each'),
-('onion', 'produce', 40, 1.1, 9.3, 0.1, 1.7, 0.15, 'each'),
-('olive oil', 'pantry', 884, 0.0, 0.0, 100.0, 0.0, 3.00, 'ml'),
-('chicken breast', 'meat', 165, 31.0, 0.0, 3.6, 0.0, 5.50, 'g'),
-('rice', 'pantry', 130, 2.7, 28.2, 0.3, 0.4, 0.90, 'g'),
-('mixed vegetables', 'frozen', 65, 3.3, 10.0, 0.5, 3.5, 1.00, 'g'),
-('eggs', 'dairy', 155, 13.0, 1.1, 11.0, 0.0, 1.80, 'each'),
-('bread', 'pantry', 265, 9.0, 49.0, 3.2, 2.7, 1.00, 'g'),
-('cheese', 'dairy', 402, 25.0, 1.3, 33.0, 0.0, 2.50, 'g'),
-('butter', 'dairy', 717, 0.9, 0.1, 81.0, 0.0, 1.60, 'g'),
-('milk', 'dairy', 42, 3.4, 5.0, 1.0, 0.0, 1.15, 'ml'),
-('bell pepper', 'produce', 31, 1.0, 6.0, 0.3, 2.1, 0.50, 'each'),
-('potato', 'produce', 77, 2.0, 17.0, 0.1, 2.2, 0.20, 'g'),
-('tinned beans', 'pantry', 127, 8.7, 21.0, 0.5, 6.4, 0.55, 'g'),
-('tortilla wraps', 'pantry', 312, 8.8, 51.0, 8.0, 3.1, 1.20, 'each'),
-('soy sauce', 'pantry', 53, 8.1, 4.9, 0.0, 0.8, 1.50, 'ml'),
-('frozen peas', 'frozen', 81, 5.4, 14.5, 0.4, 5.1, 0.80, 'g'),
-('tomato puree', 'pantry', 82, 4.3, 14.0, 0.5, 3.2, 0.65, 'g'),
-('cheddar cheese', 'dairy', 402, 25.0, 1.3, 33.0, 0.0, 2.80, 'g'),
-('cumin', 'pantry', 375, 17.8, 44.2, 22.3, 10.5, 1.20, 'g'),
-('chilli flakes', 'pantry', 282, 12.0, 50.0, 5.8, 27.2, 1.00, 'g'),
-('lemon', 'produce', 29, 1.1, 9.3, 0.3, 2.8, 0.30, 'each'),
-('carrot', 'produce', 41, 0.9, 9.6, 0.2, 2.8, 0.10, 'each');
+('pasta', 'pantry', 131, 5.0, 25.0, 1.1, 1.8, 28.4, 'g'),
+('tinned chopped tomatoes', 'pantry', 17, 0.9, 3.0, 0.1, 0.7, 35.5, 'g'),
+('garlic', 'produce', 149, 6.4, 33.1, 0.5, 2.1, 71, 'each'),
+('onion', 'produce', 40, 1.1, 9.3, 0.1, 1.7, 42.6, 'each'),
+('olive oil', 'pantry', 884, 0.0, 0.0, 100.0, 0.0, 88.75, 'ml'),
+('chicken breast', 'meat', 165, 31.0, 0.0, 3.6, 0.0, 230.75, 'g'),
+('rice', 'pantry', 130, 2.7, 28.2, 0.3, 0.4, 31.95, 'g'),
+('mixed vegetables', 'frozen', 65, 3.3, 10.0, 0.5, 3.5, 53.25, 'g'),
+('eggs', 'dairy', 155, 13.0, 1.1, 11.0, 0.0, 78.1, 'each'),
+('bread', 'pantry', 265, 9.0, 49.0, 3.2, 2.7, 42.6, 'g'),
+('cheese', 'dairy', 402, 25.0, 1.3, 33.0, 0.0, 195.25, 'g'),
+('butter', 'dairy', 717, 0.9, 0.1, 81.0, 0.0, 88.75, 'g'),
+('milk', 'dairy', 42, 3.4, 5.0, 1.0, 0.0, 35.5, 'ml'),
+('bell pepper', 'produce', 31, 1.0, 6.0, 0.3, 2.1, 159.75, 'each'),
+('potato', 'produce', 77, 2.0, 17.0, 0.1, 2.2, 28.4, 'g'),
+('tinned beans', 'pantry', 127, 8.7, 21.0, 0.5, 6.4, 49.7, 'g'),
+('tortilla wraps', 'pantry', 312, 8.8, 51.0, 8.0, 3.1, 63.9, 'each'),
+('soy sauce', 'pantry', 53, 8.1, 4.9, 0.0, 0.8, 21.3, 'ml'),
+('frozen peas', 'frozen', 81, 5.4, 14.5, 0.4, 5.1, 42.6, 'g'),
+('tomato puree', 'pantry', 82, 4.3, 14.0, 0.5, 3.2, 56.8, 'g'),
+('cheddar cheese', 'dairy', 402, 25.0, 1.3, 33.0, 0.0, 195.25, 'g'),
+('cumin', 'pantry', 375, 17.8, 44.2, 22.3, 10.5, 53.25, 'g'),
+('chilli flakes', 'pantry', 282, 12.0, 50.0, 5.8, 27.2, 53.25, 'g'),
+('lemon', 'produce', 29, 1.1, 9.3, 0.3, 2.8, 88.75, 'each'),
+('carrot', 'produce', 41, 0.9, 9.6, 0.2, 2.8, 28.4, 'each');
 
 -- ============================================
 -- RECIPES
@@ -49,7 +49,7 @@ VALUES (
 5. Simmer for 8-10 minutes until thickened.
 6. Drain pasta and toss with the sauce.
 7. Serve with grated cheese on top.',
-  1.20, 15, 'easy', 'Italian', 2, true, false, false
+  426, 15, 'easy', 'Italian', 2, true, false, false
 );
 
 -- Recipe 2: Egg Fried Rice
@@ -64,7 +64,7 @@ VALUES (
 5. Stir fry for 2-3 minutes.
 6. Add the rice and soy sauce, stir fry for another 3-4 minutes.
 7. Add the scrambled eggs back in and mix well.',
-  1.50, 20, 'easy', 'Chinese', 2, true, false, true
+  532, 20, 'easy', 'Chinese', 2, true, false, true
 );
 
 -- Recipe 3: Chicken Stir Fry
@@ -79,7 +79,7 @@ VALUES (
 5. Stir fry for 3-4 minutes.
 6. Add soy sauce and stir.
 7. Serve over cooked rice.',
-  2.50, 25, 'easy', 'Chinese', 2, false, false, true
+  888, 25, 'easy', 'Chinese', 2, false, false, true
 );
 
 -- Recipe 4: Beans on Toast
@@ -92,7 +92,7 @@ VALUES (
 3. Pour beans over toast.
 4. Add grated cheese on top if you want.
 5. Season with pepper.',
-  0.80, 5, 'easy', 'British', 1, true, false, false
+  284, 5, 'easy', 'British', 1, true, false, false
 );
 
 -- Recipe 5: Simple Omelette
@@ -106,7 +106,7 @@ VALUES (
 4. When the bottom sets, add cheese and any fillings to one half.
 5. Fold the other half over and cook for another minute.
 6. Slide onto a plate.',
-  1.00, 10, 'easy', 'British', 1, true, false, true
+  355, 10, 'easy', 'British', 1, true, false, true
 );
 
 -- Recipe 6: Veggie Burrito Bowl
@@ -119,7 +119,7 @@ VALUES (
 3. Chop bell pepper and onion.
 4. Layer rice, beans, peppers, onion in a bowl.
 5. Add cheese, squeeze of lemon, and any salsa or sauce you have.',
-  1.80, 20, 'easy', 'Mexican', 2, true, false, true
+  639, 20, 'easy', 'Mexican', 2, true, false, true
 );
 
 -- Recipe 7: Garlic Butter Pasta
@@ -132,7 +132,7 @@ VALUES (
 3. Add minced garlic and cook for 1 minute (do not burn it).
 4. Add the drained pasta back in with a splash of pasta water.
 5. Toss everything together. Add pepper and parmesan if you have it.',
-  0.90, 12, 'easy', 'Italian', 2, true, false, false
+  320, 12, 'easy', 'Italian', 2, true, false, false
 );
 
 -- Recipe 8: Jacket Potato with Beans and Cheese
@@ -145,7 +145,7 @@ VALUES (
 3. Bake for 50-60 minutes until crispy outside and soft inside.
 4. Heat beans in a pan or microwave.
 5. Cut potato open, add butter, pile on beans and grated cheese.',
-  1.30, 25, 'easy', 'British', 1, true, false, true
+  462, 25, 'easy', 'British', 1, true, false, true
 );
 
 -- Recipe 9: Carrot and Lentil Soup
@@ -160,7 +160,7 @@ VALUES (
 5. Bring to a boil, then simmer for 20 minutes until carrots are soft.
 6. Blend until smooth (or leave chunky if you prefer).
 7. Season with salt, pepper, and lemon juice.',
-  1.10, 30, 'easy', 'British', 4, true, true, true
+  391, 30, 'easy', 'British', 4, true, true, true
 );
 
 -- Recipe 10: Chicken and Rice One-Pot
@@ -175,7 +175,7 @@ VALUES (
 5. Stir, bring to boil, then cover and simmer on low for 15 minutes.
 6. Do not lift the lid! Let the rice absorb the liquid.
 7. Fluff with a fork and season.',
-  2.20, 30, 'medium', 'British', 2, false, false, true
+  781, 30, 'medium', 'British', 2, false, false, true
 );
 
 -- ============================================
@@ -270,85 +270,85 @@ INSERT INTO recipes (title, description, instructions, cost_per_serving, prep_ti
 ('Scrambled Eggs on Toast', 'Five-minute breakfast classic.', '1. Whisk eggs with a splash of milk.
 2. Melt butter in a pan.
 3. Pour in eggs, stir gently until just set.
-4. Serve on toasted bread.', 0.90, 7, 'easy', 'British', 1, true, false, false),
+4. Serve on toasted bread.', 320, 7, 'easy', 'British', 1, true, false, false),
 ('Cheesy Pasta Bake', 'Baked pasta with tomato sauce and cheese on top.', '1. Cook pasta until al dente.
 2. Mix with tinned tomatoes and garlic.
 3. Pour into an oven dish.
 4. Top with grated cheese.
-5. Bake 15 min at 200C until golden.', 1.60, 30, 'easy', 'Italian', 2, true, false, false),
+5. Bake 15 min at 200C until golden.', 568, 30, 'easy', 'Italian', 2, true, false, false),
 ('Veggie Wrap', 'A quick lunch wrap packed with beans and peppers.', '1. Warm tortilla in a dry pan.
 2. Heat beans in a saucepan.
 3. Chop bell pepper.
 4. Fill tortilla with beans, pepper, and cheese.
-5. Roll up tightly and serve.', 1.40, 10, 'easy', 'Mexican', 1, true, false, false),
+5. Roll up tightly and serve.', 497, 10, 'easy', 'Mexican', 1, true, false, false),
 ('Chicken Fajita Wrap', 'Spiced chicken in a soft tortilla.', '1. Slice chicken breast into strips.
 2. Slice bell pepper and onion.
 3. Heat oil in a pan over high heat.
 4. Fry chicken for 5 minutes until golden.
 5. Add pepper, onion, and cumin. Cook 3 minutes.
-6. Warm tortillas and fill with the mixture.', 2.40, 20, 'easy', 'Mexican', 2, false, false, false),
+6. Warm tortillas and fill with the mixture.', 852, 20, 'easy', 'Mexican', 2, false, false, false),
 ('Tomato Soup', 'A warming bowl on a cold day.', '1. Dice onion and crush garlic.
 2. Heat olive oil and fry onion for 3 minutes.
 3. Add garlic and cook for 30 seconds.
 4. Pour in tinned tomatoes and 300ml water.
 5. Simmer for 15 minutes.
-6. Blend until smooth and season.', 0.85, 25, 'easy', 'British', 2, true, true, true),
+6. Blend until smooth and season.', 302, 25, 'easy', 'British', 2, true, true, true),
 ('Cheesy Scrambled Eggs', 'Scrambled eggs with melted cheese stirred in.', '1. Whisk eggs with a splash of milk.
 2. Melt butter in a pan over medium heat.
 3. Pour in eggs and stir gently.
 4. When almost set, stir in grated cheese.
-5. Serve immediately.', 1.10, 8, 'easy', 'British', 1, true, false, true),
+5. Serve immediately.', 391, 8, 'easy', 'British', 1, true, false, true),
 ('Buttery Mash', 'Creamy mashed potato side dish.', '1. Peel potatoes and chop into chunks.
 2. Boil in salted water for 15 minutes until tender.
 3. Drain well.
 4. Add butter and a splash of milk.
-5. Mash until smooth and season.', 0.70, 20, 'easy', 'British', 2, true, false, true),
+5. Mash until smooth and season.', 248, 20, 'easy', 'British', 2, true, false, true),
 ('Chicken Fried Rice', 'Fried rice with chicken, egg and peas.', '1. Cook rice and let it cool.
 2. Dice chicken breast and fry in oil for 5 minutes.
 3. Push chicken aside and scramble the egg.
 4. Add rice and frozen peas to the pan.
 5. Pour in soy sauce and stir fry for 3 minutes.
-6. Mix everything together and serve.', 2.30, 25, 'medium', 'Chinese', 2, false, false, false),
+6. Mix everything together and serve.', 816, 25, 'medium', 'Chinese', 2, false, false, false),
 ('Veggie Pasta Primavera', 'Pasta with mixed veg and garlic oil.', '1. Cook pasta in salted boiling water.
 2. Heat olive oil in a pan.
 3. Add crushed garlic and cook for 30 seconds.
 4. Add mixed vegetables and cook for 4 minutes.
 5. Drain pasta and toss with the veg.
-6. Season and serve.', 1.30, 18, 'easy', 'Italian', 2, true, true, false),
+6. Season and serve.', 462, 18, 'easy', 'Italian', 2, true, true, false),
 ('Chilli Bean Wrap', 'Spicy beans wrapped in a tortilla.', '1. Heat tinned beans in a pan.
 2. Add cumin and chilli flakes, stir well.
 3. Dice and fry onion until soft.
 4. Mix onion into the beans.
 5. Warm a tortilla and fill with the mixture.
-6. Roll up and serve.', 1.20, 12, 'easy', 'Mexican', 1, true, true, false),
+6. Roll up and serve.', 426, 12, 'easy', 'Mexican', 1, true, true, false),
 ('Veggie Omelette', 'Omelette with peppers, onion and cheese.', '1. Dice bell pepper and onion.
 2. Fry in butter for 3 minutes.
 3. Whisk 3 eggs and pour over the veg.
 4. Cook until the base sets.
 5. Sprinkle cheese on one half.
-6. Fold over and serve.', 1.30, 12, 'easy', 'French', 1, true, false, true),
+6. Fold over and serve.', 462, 12, 'easy', 'French', 1, true, false, true),
 ('Garlic Bread', 'Crunchy buttery garlic bread.', '1. Soften butter at room temperature.
 2. Mix in crushed garlic.
 3. Slice bread and spread the garlic butter.
 4. Place on a baking tray.
-5. Bake at 200C for 8 minutes until golden.', 0.60, 10, 'easy', 'Italian', 2, true, false, false),
+5. Bake at 200C for 8 minutes until golden.', 213, 10, 'easy', 'Italian', 2, true, false, false),
 ('Lemon Pea Rice', 'Light rice with peas and a lemon lift.', '1. Cook rice according to packet instructions.
 2. Boil frozen peas for 2 minutes and drain.
 3. Stir peas into the rice.
 4. Add a drizzle of olive oil and squeeze of lemon.
-5. Season and serve.', 0.95, 20, 'easy', 'British', 2, true, true, true),
+5. Season and serve.', 337, 20, 'easy', 'British', 2, true, true, true),
 ('Potato and Onion Hash', 'Crispy pan-fried potatoes with onion and egg.', '1. Peel and dice potatoes into small cubes.
 2. Heat oil in a frying pan.
 3. Fry potatoes for 10 minutes until crispy.
 4. Add sliced onion and cook for 5 minutes.
 5. Season with salt and pepper.
-6. Top with a fried egg and serve.', 1.40, 25, 'medium', 'British', 2, true, false, true),
+6. Top with a fried egg and serve.', 497, 25, 'medium', 'British', 2, true, false, true),
 ('Spicy Bean Rice Bowl', 'Rice topped with spicy beans and peppers.', '1. Cook rice according to packet instructions.
 2. Heat tinned beans in a pan.
 3. Add cumin, chilli flakes, and diced bell pepper.
 4. Cook for 5 minutes, stirring occasionally.
 5. Spoon the spicy beans over the rice.
-6. Season and serve.', 1.50, 20, 'easy', 'Mexican', 2, true, true, true);
+6. Season and serve.', 532, 20, 'easy', 'Mexican', 2, true, true, true);
 -- ============================================
 -- RECIPE_INGREDIENTS for recipes 11–25
 -- ============================================

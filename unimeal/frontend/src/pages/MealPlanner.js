@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
+import { EATING_OUT_PRICE_PER_MEAL, formatPriceDate } from "../config/pricing";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const DAY_LABELS = { monday: "Mon", tuesday: "Tue", wednesday: "Wed", thursday: "Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" };
@@ -112,11 +113,27 @@ function MealPlanner() {
     } catch (err) { addToast("Could not add meal", "error"); }
   };
 
+  // MES-1: mark the selected slot as a meal eaten at the hostel mess
+  const markMess = async () => {
+    try {
+      const planId = await ensurePlan();
+      if (!planId) { addToast("Could not create meal plan", "error"); return; }
+      await axios.post(`${process.env.REACT_APP_API_URL}/api/meal-plans/${planId}/entries`, {
+        is_mess: true,
+        day_of_week: modalSlot.day,
+        meal_slot: modalSlot.meal,
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      setShowModal(false);
+      addToast(`${DAY_LABELS[modalSlot.day]} ${MEAL_LABELS[modalSlot.meal].toLowerCase()} marked as a mess meal`, "success");
+      fetchPlan();
+    } catch (err) { addToast("Could not mark as mess meal", "error"); }
+  };
+
   const removeEntry = (day, meal) => {
     const key = `${day}-${meal}`;
     const entry = entries[key];
     if (!entry || !plan) return;
-    setConfirmRemove({ entry, mealName: entry.title || "this meal" });
+    setConfirmRemove({ entry, mealName: entry.is_mess ? "this mess meal" : (entry.title || "this meal") });
   };
 
   const confirmRemoveEntry = async () => {
@@ -159,11 +176,10 @@ function MealPlanner() {
     if (!plan || !plan.id || !savedEntries) return;
     try {
       const restorePromises = Object.values(savedEntries).map(entry =>
-        axios.post(`${process.env.REACT_APP_API_URL}/api/meal-plans/${plan.id}/entries`, {
-          recipe_id: entry.recipe_id,
-          day_of_week: entry.day_of_week,
-          meal_slot: entry.meal_slot,
-        }, { headers: { Authorization: `Bearer ${token}` } })
+        axios.post(`${process.env.REACT_APP_API_URL}/api/meal-plans/${plan.id}/entries`, entry.is_mess
+          ? { is_mess: true, day_of_week: entry.day_of_week, meal_slot: entry.meal_slot }
+          : { recipe_id: entry.recipe_id, day_of_week: entry.day_of_week, meal_slot: entry.meal_slot },
+          { headers: { Authorization: `Bearer ${token}` } })
       );
       await Promise.all(restorePromises);
       setUndoClearedEntries(null);
@@ -203,8 +219,15 @@ function MealPlanner() {
     }
   };
 
-  const weekTotal  = Object.values(entries).reduce((sum, e) => sum + (e.cost_per_serving ? parseFloat(e.cost_per_serving) : 0), 0);
+  // MES-2: mess meals are not counted in the total, the budget or the list
+  const cookedEntries = Object.values(entries).filter(e => !e.is_mess);
+  const weekTotal  = cookedEntries.reduce((sum, e) => sum + (e.cost_per_serving ? parseFloat(e.cost_per_serving) : 0), 0);
   const mealCount = Object.keys(entries).length;
+  const cookedCount = cookedEntries.length;
+  const messCount = mealCount - cookedCount;
+  // BUD-4: estimated savings compared with eating out for the same meals
+  const eatingOutTotal = cookedCount * EATING_OUT_PRICE_PER_MEAL;
+  const savings = eatingOutTotal - weekTotal;
   const filteredRecipes = recipes.filter(r => r.title.toLowerCase().includes(modalSearch.toLowerCase()));
 
   if (loading) return <LoadingScreen message="Opening your planner..." />;
@@ -328,8 +351,22 @@ function MealPlanner() {
                         key={key}
                         className={`um-planner-cell ${entry ? "um-planner-cell-filled" : "um-planner-cell-empty"}`}
                         onClick={() => !entry && openModal(day, meal)}
+                        style={entry?.is_mess ? { background: "rgba(126,140,94,0.12)", border: "1.5px dashed var(--um-sage, #7E8C5E)" } : undefined}
                       >
-                        {entry ? (
+                        {entry?.is_mess ? (
+                          <div className="um-planner-entry">
+                            <span className="um-planner-entry-name" style={{ fontStyle: "italic", color: "#5C6B45" }}>🍛 Mess</span>
+                            <span className="um-planner-entry-cost" style={{ color: "#5C6B45" }}>not counted</span>
+                            <button
+                              className="um-planner-remove-btn"
+                              onClick={e => { e.stopPropagation(); removeEntry(day, meal); }}
+                              aria-label="Remove mess meal"
+                              title="Remove mess meal"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : entry ? (
                           <div className="um-planner-entry">
                             <span className="um-planner-entry-name">{entry.title}</span>
                             {entry.cost_per_serving && (
@@ -360,9 +397,22 @@ function MealPlanner() {
             <div className="um-planner-summary">
               <div className="um-planner-total">
                 Weekly total: <strong>{formatPrice(weekTotal)}</strong>
+                <span style={{ display: "block", fontSize: "0.78rem", color: "var(--um-ink-muted)", fontWeight: 400, marginTop: "0.2rem" }}>
+                  Estimated prices{plan?.prices_updated_at ? `, last updated ${formatPriceDate(plan.prices_updated_at)}` : ""}
+                </span>
               </div>
-              <div className="um-planner-count">{mealCount}/21 meals planned</div>
+              <div className="um-planner-count">
+                {cookedCount}/21 meals planned{messCount > 0 && ` · ${messCount} at the mess`}
+              </div>
             </div>
+            {cookedCount > 0 && (
+              <p style={{ margin: "0.75rem 0 0", fontSize: "0.9rem", color: "var(--um-ink-muted)", fontFamily: "var(--um-sans)" }}>
+                {savings > 0
+                  ? <>Eating out for these {cookedCount} meals would cost about {formatPrice(eatingOutTotal)}, so cooking saves you about <strong style={{ color: "#5C6B45" }}>{formatPrice(savings)}</strong> this week.</>
+                  : <>Eating out for these {cookedCount} meals would cost about {formatPrice(eatingOutTotal)}.</>}
+                {" "}(Based on {formatPrice(EATING_OUT_PRICE_PER_MEAL)} per meal eaten out.)
+              </p>
+            )}
           </div>
 
         </div>
@@ -375,6 +425,14 @@ function MealPlanner() {
             <h3 className="um-modal-title">
               Add {MEAL_LABELS[modalSlot.meal]} — {DAY_LABELS[modalSlot.day]}
             </h3>
+            <button
+              type="button"
+              className="um-btn um-btn-outline"
+              style={{ width: "100%", marginBottom: "0.75rem", borderStyle: "dashed" }}
+              onClick={markMess}
+            >
+              🍛 I’ll eat this meal at the mess
+            </button>
             <input
               className="um-modal-search"
               placeholder="Search recipes..."
@@ -424,7 +482,7 @@ function MealPlanner() {
           <div className="um-modal-box" onClick={e => e.stopPropagation()}>
             <h3 className="um-modal-title">Clear the whole week?</h3>
             <p className="um-modal-body">
-              This will remove all <strong>{mealCount} meal{mealCount !== 1 ? "s" : ""}</strong> from your plan for {getWeekLabel()}. You'll have a few seconds to undo.
+              This will remove all <strong>{mealCount} slot{mealCount !== 1 ? "s" : ""}</strong> from your plan for {getWeekLabel()}. You'll have a few seconds to undo.
             </p>
             <div className="um-modal-actions">
               <button className="um-btn um-btn-outline" onClick={() => setShowClearModal(false)}>

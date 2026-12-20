@@ -11,7 +11,7 @@ const DARK_HERO_PATHS  = ["/meal-planner", "/shopping-list", "/add-recipe", "/cu
 const DARK_HERO_EXACT  = [];
 
 function Navbar() {
-  const { user, token, login, logout, formatPrice, currency, setCurrency, CURRENCIES } = useAuth();
+  const { user, token, login, logout, formatPrice } = useAuth();
   const { addToast } = useToast();
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const location  = useLocation();
@@ -21,10 +21,8 @@ function Navbar() {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [userMenuOpen,      setUserMenuOpen]      = useState(false);
   const [budgetModalOpen,   setBudgetModalOpen]   = useState(false);
-  const [currencyOpen,      setCurrencyOpen]      = useState(false);
   const [notifOpen,         setNotifOpen]         = useState(false);
   const userMenuRef   = useRef(null);
-  const currencyRef   = useRef(null);
   const notifRef      = useRef(null);
 
   useEffect(() => {
@@ -49,7 +47,6 @@ function Navbar() {
   useEffect(() => {
     const handler = (e) => {
       if (userMenuRef.current  && !userMenuRef.current.contains(e.target))  setUserMenuOpen(false);
-      if (currencyRef.current  && !currencyRef.current.contains(e.target))  setCurrencyOpen(false);
       if (notifRef.current     && !notifRef.current.contains(e.target))     setNotifOpen(false);
     };
     document.addEventListener("mousedown", handler);
@@ -243,7 +240,7 @@ function Navbar() {
                       <button onClick={goToSavedRecipes}  style={menuItemStyle}><span style={{ marginRight: "0.6rem" }}>🔖</span> View Saved Recipes</button>
                       {/* Set Budget */}
                       <button onClick={() => { setUserMenuOpen(false); setBudgetModalOpen(true); }} style={menuItemStyle}>
-                        <span style={{ marginRight: "0.6rem" }}>💷</span> Set Weekly Budget
+                        <span style={{ marginRight: "0.6rem" }}>💰</span> Set Weekly Budget
                         {budgetDisplay && (
                           <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "var(--um-terracotta)", fontFamily: "var(--um-font-serif)", fontWeight: 600 }}>
                             {budgetDisplay}/wk
@@ -309,43 +306,12 @@ function Navbar() {
                   style={{ width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between" }}
                   onClick={() => { setMenuOpen(false); setBudgetModalOpen(true); }}
                 >
-                  <span>💷 Set Weekly Budget</span>
+                  <span>💰 Set Weekly Budget</span>
                   {budgetDisplay && (
                     <span style={{ fontSize: "0.8rem", opacity: 0.7, fontFamily: "var(--um-font-serif)" }}>{budgetDisplay}/wk</span>
                   )}
                 </button>
               )}
-
-              <p className="um-drawer-section-label" style={{ marginTop: "1.5rem" }}>Preferences</p>
-              {/* Currency selector */}
-              <div ref={currencyRef} style={{ position: "relative" }}>
-                <button
-                  className="um-drawer-link"
-                  style={{ width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between" }}
-                  onClick={() => setCurrencyOpen(o => !o)}
-                >
-                  <span>💱 Currency</span>
-                  <span style={{ fontSize: "0.8rem", opacity: 0.7, fontFamily: "var(--um-font-serif)" }}>{currency}</span>
-                </button>
-                {currencyOpen && (
-                  <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: "8px", margin: "0.25rem 0.75rem", overflow: "hidden" }}>
-                    {Object.entries(CURRENCIES).map(([code, cfg]) => (
-                      <button
-                        key={code}
-                        onClick={() => { setCurrency(code); setCurrencyOpen(false); addToast(`Currency set to ${cfg.label}`, "success"); }}
-                        style={{
-                          display: "block", width: "100%", textAlign: "left",
-                          padding: "0.5rem 0.75rem", background: "none", border: "none",
-                          color: code === currency ? "#C1440E" : "rgba(242,231,207,0.8)",
-                          fontFamily: "var(--um-sans)", fontSize: "0.88rem", cursor: "pointer",
-                        }}
-                      >
-                        {code === currency ? "✓ " : "  "}{cfg.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
 
               <p className="um-drawer-section-label" style={{ marginTop: "1.5rem" }}>Support</p>
               <a href="#faq" className="um-drawer-link" onClick={(e) => { e.preventDefault(); setMenuOpen(false); import("./HelpButton").then(m => m.openHelpDesk()); }}>FAQs / Help Center</a>

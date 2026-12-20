@@ -6,20 +6,16 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-// Currency config — rates are approximate, relative to GBP base
+// All prices, totals and budgets are stored and shown in PKR (SRS 1.2, BUD-5)
 export const CURRENCIES = {
-  GBP: { symbol: "£", label: "British Pounds (£)", rate: 1 },
-  USD: { symbol: "$", label: "US Dollars ($)",     rate: 1.27 },
-  PKR: { symbol: "₨", label: "Pakistani Rupees (₨)", rate: 355 },
+  PKR: { symbol: "Rs ", label: "Pakistani Rupees (Rs)", rate: 1 },
 };
 
 export function AuthProvider({ children }) {
   const [user,     setUser]    = useState(null);
   const [token,    setToken]   = useState(null);
   const [loading,  setLoading] = useState(true);
-  const [currency, setCurrencyState] = useState(
-    () => localStorage.getItem("um_currency") || "GBP"
-  );
+  const [currency, setCurrencyState] = useState("PKR");
 
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
@@ -50,23 +46,16 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("user");
   };
 
-  const setCurrency = (code) => {
-    setCurrencyState(code);
-    localStorage.setItem("um_currency", code);
+  // PKR is the only currency; kept so existing callers keep working
+  const setCurrency = () => setCurrencyState("PKR");
+
+  // Format a PKR amount, rounded to whole rupees (BUD-5)
+  const formatPrice = (value) => {
+    const amount = Math.round(parseFloat(value || 0));
+    return `Rs ${amount.toLocaleString("en-PK")}`;
   };
 
-  // Format a GBP price into the selected currency
-  const formatPrice = (gbpValue, opts = {}) => {
-    const { decimals = 2 } = opts;
-    const cfg = CURRENCIES[currency] || CURRENCIES.GBP;
-    const converted = parseFloat(gbpValue || 0) * cfg.rate;
-    if (currency === "PKR") {
-      return `${cfg.symbol}${Math.round(converted).toLocaleString()}`;
-    }
-    return `${cfg.symbol}${converted.toFixed(decimals)}`;
-  };
-
-  const currencySymbol = (CURRENCIES[currency] || CURRENCIES.GBP).symbol;
+  const currencySymbol = CURRENCIES.PKR.symbol;
 
   const value = {
     user,

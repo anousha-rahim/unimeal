@@ -13,7 +13,7 @@ const DIETARY_SUGGESTIONS = [
 ];
 
 function Profile() {
-  const { user, token, login, logout, formatPrice, currency, setCurrency, CURRENCIES } = useAuth();
+  const { user, token, login, logout, formatPrice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const savedSectionRef = useRef(null);
@@ -45,6 +45,30 @@ function Profile() {
 
   // Logout confirmation modal
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  // ACC-8: delete account confirmation
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    setDeleteError("");
+    setDeleting(true);
+    try {
+      await axios.delete(`${process.env.REACT_APP_API_URL}/api/auth/account`, {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { password: deletePassword },
+      });
+      setDeleteOpen(false);
+      logout();
+      addToast("Your account and personal data have been deleted.", "info");
+      navigate("/");
+    } catch (err) {
+      setDeleteError(err.response?.data?.error || "Could not delete your account.");
+    }
+    setDeleting(false);
+  };
   // Budget modal
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
 
@@ -298,7 +322,7 @@ function Profile() {
                   <dd className="um-profile-detail-val">{savedRecipes.length} recipes</dd>
                 </div>
                 <div className="um-profile-detail-item">
-                  <dt className="um-profile-detail-label">💷 Weekly budget</dt>
+                  <dt className="um-profile-detail-label">💰 Weekly budget</dt>
                   <dd className="um-profile-detail-val">
                     {user.weekly_budget
                       ? `${formatPrice(parseFloat(user.weekly_budget))} / week`
@@ -306,21 +330,7 @@ function Profile() {
                     }
                   </dd>
                 </div>
-                <div className="um-profile-detail-item">
-                  <dt className="um-profile-detail-label">💱 Currency</dt>
-                  <dd className="um-profile-detail-val">
-                    <select
-                      value={currency}
-                      onChange={e => { setCurrency(e.target.value); addToast("Currency updated", "success"); }}
-                      style={{ fontFamily: "var(--um-sans)", fontSize: "0.9rem", border: "1px solid var(--um-border, rgba(42,30,18,0.2))", borderRadius: "6px", padding: "0.2rem 0.5rem", background: "var(--um-cream)", color: "var(--um-ink)", cursor: "pointer" }}
-                    >
-                      {Object.entries(CURRENCIES).map(([code, cfg]) => (
-                        <option key={code} value={code}>{cfg.label}</option>
-                      ))}
-                    </select>
-                  </dd>
-                </div>
-              </dl>
+                </dl>
 
               {/* Dietary preferences */}
               <div style={{ marginTop: "2rem", paddingTop: "1.5rem", borderTop: "1px solid var(--um-border)" }}>
@@ -358,7 +368,7 @@ function Profile() {
                   Edit Account
                 </button>
                 <button className="um-btn um-btn-outline" onClick={() => setBudgetModalOpen(true)}>
-                  💷 Set Budget
+                  💰 Set Budget
                 </button>
                 <button
                   className="um-btn um-btn-ghost"
@@ -366,6 +376,13 @@ function Profile() {
                   style={{ color: "var(--um-ink-muted)" }}
                 >
                   Log Out
+                </button>
+                <button
+                  className="um-btn um-btn-ghost"
+                  onClick={() => { setDeletePassword(""); setDeleteError(""); setDeleteOpen(true); }}
+                  style={{ color: "var(--um-terracotta)" }}
+                >
+                  Delete Account
                 </button>
               </div>
             </article>
@@ -431,7 +448,7 @@ function Profile() {
                       <span>⏱ {recipe.prep_time} min</span>
                       <span className="um-pin-dot">·</span>
                       <span className="um-script" style={{ color: "var(--um-terracotta)", fontSize: "1rem" }}>
-                        £{parseFloat(recipe.cost_per_serving).toFixed(2)}
+                        {formatPrice(recipe.cost_per_serving)}
                       </span>
                     </div>
                   </div>
@@ -685,6 +702,40 @@ function Profile() {
                 Yes, log out
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Account Modal (ACC-8) ── */}
+      {deleteOpen && (
+        <div className="um-modal-overlay" onClick={() => setDeleteOpen(false)}>
+          <div className="um-modal-box" style={{ maxWidth: "440px" }} onClick={e => e.stopPropagation()}>
+            <h3 className="um-modal-title">Delete your account?</h3>
+            <p className="um-modal-body">
+              This permanently deletes your account, meal plans, shopping lists, saved recipes and ratings.
+              Recipes you added stay in the catalogue without your name. This cannot be undone.
+            </p>
+            <form onSubmit={handleDeleteAccount}>
+              <label className="um-form-label" htmlFor="delete-password">Enter your password to confirm</label>
+              <input
+                id="delete-password"
+                type="password"
+                className="um-form-input"
+                value={deletePassword}
+                onChange={e => setDeletePassword(e.target.value)}
+                autoComplete="current-password"
+                style={{ width: "100%", boxSizing: "border-box", marginTop: "0.35rem" }}
+              />
+              {deleteError && (
+                <p style={{ fontSize: "0.85rem", color: "var(--um-terracotta)", marginTop: "0.5rem" }}>{deleteError}</p>
+              )}
+              <div className="um-modal-actions" style={{ marginTop: "1.25rem" }}>
+                <button type="button" className="um-btn um-btn-outline" onClick={() => setDeleteOpen(false)}>Keep my account</button>
+                <button type="submit" className="um-btn um-btn-danger" disabled={deleting || !deletePassword}>
+                  {deleting ? "Deleting..." : "Delete account"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

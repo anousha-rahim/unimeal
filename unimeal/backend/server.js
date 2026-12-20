@@ -39,6 +39,16 @@ app.get("/api/health", (req, res) => {
 // START SERVER
 // ==========================================
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`UniMeal server running on http://localhost:${PORT}`);
-});
+const migrate = require("./db/migrate");
+
+// Bring the database schema up to date, then start listening
+migrate()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`UniMeal server running on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  });

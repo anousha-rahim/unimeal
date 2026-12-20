@@ -19,40 +19,32 @@ function useScrollTop() {
 
 const POPULAR_TAGS = ["Dal Chawal", "Pasta", "Salad"];
 
+// Prices in PKR per serving
 const MARQUEE_PRICES = [
-  { label: "Dal Chawal", gbp: 0.90 },
-  { label: "Garlic Butter Pasta", gbp: 1.50 },
-  { label: "Egg Fried Rice", gbp: 1.30 },
-  { label: "Overnight Oats", gbp: 0.70 },
-  { label: "Veggie Buddha Bowl", gbp: 1.80 },
-  { label: "Paneer Bhurji", gbp: 2.00 },
-];
-// Legacy string array kept for reference — replaced by MARQUEE_PRICES
-const MARQUEE_ITEMS = [
-  "Dal Chawal — £0.90",
-  "Garlic Butter Pasta — £1.50",
-  "Egg Fried Rice — £1.30",
-  "Overnight Oats — £0.70",
-  "Veggie Buddha Bowl — £1.80",
-  "Paneer Bhurji — £2.00",
+  { label: "Dal Chawal", pkr: 320 },
+  { label: "Garlic Butter Pasta", pkr: 530 },
+  { label: "Egg Fried Rice", pkr: 460 },
+  { label: "Overnight Oats", pkr: 250 },
+  { label: "Veggie Buddha Bowl", pkr: 640 },
+  { label: "Paneer Bhurji", pkr: 710 },
 ];
 
 /* Improvement #4 + #5: real Unsplash images, restricted tag set */
 const POPULAR_RECIPES = [
-  { name: "Veggie Buddha Bowl",     price: 1.80, time: "20 min", kcal: 380, difficulty: "Easy",   tags: ["Veg", "Easy", "Gluten Free"], image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400", ingredients: ["1 cup quinoa", "1/2 cup chickpeas", "Mixed greens", "Tahini drizzle", "Lemon"], method: "Cook quinoa. Toss greens & chickpeas. Top with tahini and lemon." },
-  { name: "Budget Margherita Pizza", price: 2.50, time: "30 min", kcal: 520, difficulty: "Medium", tags: ["Veg", "Easy"],                image: "https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400", ingredients: ["Pizza base", "Tomato passata", "Mozzarella", "Fresh basil", "Olive oil"], method: "Spread sauce, add cheese, bake 12 min, finish with basil." },
-  { name: "Rainbow Protein Salad",   price: 1.20, time: "10 min", kcal: 290, difficulty: "Easy",   tags: ["Veg", "Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["Lettuce", "Boiled egg", "Beans", "Sweetcorn", "Yoghurt dressing"], method: "Chop, layer, dress. Done in ten." },
-  { name: "Garlic Butter Pasta",     price: 1.50, time: "15 min", kcal: 440, difficulty: "Easy",   tags: ["Veg", "Easy"],                image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400", ingredients: ["200g spaghetti", "4 tbsp butter", "6 cloves garlic", "Parsley", "Pepper"], method: "Boil pasta. Sizzle garlic in butter. Toss." },
+  { name: "Veggie Buddha Bowl",     price: 640, time: "20 min", kcal: 380, difficulty: "Easy",   tags: ["Veg", "Easy", "Gluten Free"], image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400", ingredients: ["1 cup quinoa", "1/2 cup chickpeas", "Mixed greens", "Tahini drizzle", "Lemon"], method: "Cook quinoa. Toss greens & chickpeas. Top with tahini and lemon." },
+  { name: "Budget Margherita Pizza", price: 890, time: "30 min", kcal: 520, difficulty: "Medium", tags: ["Veg", "Easy"],                image: "https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400", ingredients: ["Pizza base", "Tomato passata", "Mozzarella", "Fresh basil", "Olive oil"], method: "Spread sauce, add cheese, bake 12 min, finish with basil." },
+  { name: "Rainbow Protein Salad",   price: 430, time: "10 min", kcal: 290, difficulty: "Easy",   tags: ["Veg", "Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400", ingredients: ["Lettuce", "Boiled egg", "Beans", "Sweetcorn", "Yoghurt dressing"], method: "Chop, layer, dress. Done in ten." },
+  { name: "Garlic Butter Pasta",     price: 530, time: "15 min", kcal: 440, difficulty: "Easy",   tags: ["Veg", "Easy"],                image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400", ingredients: ["200g spaghetti", "4 tbsp butter", "6 cloves garlic", "Parsley", "Pepper"], method: "Boil pasta. Sizzle garlic in butter. Toss." },
   // Spicy Grilled Chicken removed
-  { name: "Classic Dal Chawal",      price: 0.90,  time: "35 min", kcal: 520, difficulty: "Easy",   tags: ["Veg", "Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400", ingredients: ["1 cup rice", "1 cup masoor dal", "Onion", "Tomato", "Tempering spices"], method: "Boil dal soft. Cook rice. Tadka, serve hot." },
-  { name: "Overnight Oats",          price: 0.70,  time: "5 min",  kcal: 310, difficulty: "Easy",   tags: ["Veg", "Easy"],                image: "https://images.unsplash.com/photo-1571748982800-fa51082c2224?w=400", ingredients: ["1/2 cup oats", "Milk", "Banana", "Honey", "Cinnamon"], method: "Mix in jar. Sleep. Eat." },
-  { name: "Egg Fried Rice",          price: 1.30, time: "18 min", kcal: 420, difficulty: "Easy",   tags: ["Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400", ingredients: ["Cold rice", "2 eggs", "Soy sauce", "Spring onion", "Garlic"], method: "Scramble eggs, toss with rice and sauce." },
-  { name: "Paneer Bhurji",           price: 2.00, time: "20 min", kcal: 390, difficulty: "Easy",   tags: ["Veg", "Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400", ingredients: ["200g paneer", "Onion", "Tomato", "Green chilli", "Coriander"], method: "Sauté onion-tomato, crumble paneer, finish with herbs." },
+  { name: "Classic Dal Chawal",      price: 320,  time: "35 min", kcal: 520, difficulty: "Easy",   tags: ["Veg", "Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400", ingredients: ["1 cup rice", "1 cup masoor dal", "Onion", "Tomato", "Tempering spices"], method: "Boil dal soft. Cook rice. Tadka, serve hot." },
+  { name: "Overnight Oats",          price: 250,  time: "5 min",  kcal: 310, difficulty: "Easy",   tags: ["Veg", "Easy"],                image: "https://images.unsplash.com/photo-1571748982800-fa51082c2224?w=400", ingredients: ["1/2 cup oats", "Milk", "Banana", "Honey", "Cinnamon"], method: "Mix in jar. Sleep. Eat." },
+  { name: "Egg Fried Rice",          price: 460, time: "18 min", kcal: 420, difficulty: "Easy",   tags: ["Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400", ingredients: ["Cold rice", "2 eggs", "Soy sauce", "Spring onion", "Garlic"], method: "Scramble eggs, toss with rice and sauce." },
+  { name: "Paneer Bhurji",           price: 710, time: "20 min", kcal: 390, difficulty: "Easy",   tags: ["Veg", "Easy", "High-Protein", "Gluten Free"], image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400", ingredients: ["200g paneer", "Onion", "Tomato", "Green chilli", "Coriander"], method: "Sauté onion-tomato, crumble paneer, finish with herbs." },
 ];
 
 /* Improvement #7: categories now include sticker images */
 const CATEGORIES = [
-  { sticker: "/images/sticker-piggy.png",   title: "Under £3",          count: "48 recipes",  href: "/recipes?filter=budget" },
+  { sticker: "/images/sticker-piggy.png",   title: "Under Rs 500",      count: "48 recipes",  href: "/recipes?filter=budget" },
   { sticker: "/images/sticker-veg.png",     title: "Vegetarian",        count: "124 recipes", href: "/recipes?filter=vegetarian" },
   { sticker: "/images/sticker-chicken.png", title: "High Protein",      count: "67 recipes",  href: "/recipes?filter=protein" },
   { sticker: "/images/sticker-thumb.png",   title: "Beginner Friendly", count: "89 recipes",  href: "/recipes?filter=easy" },
@@ -327,7 +319,7 @@ function Home() {
 
           <div className="um-stats-row">
             <div className="um-stat"><span className="um-stat-num">25+</span><span className="um-stat-lbl">recipes</span></div>
-            <div className="um-stat"><span className="um-stat-num">{formatPrice(3)}</span><span className="um-stat-lbl">max per serving</span></div>
+            <div className="um-stat"><span className="um-stat-num">{formatPrice(1000)}</span><span className="um-stat-lbl">max per serving</span></div>
             <div className="um-stat"><span className="um-stat-num">5</span><span className="um-stat-lbl">cuisines</span></div>
           </div>
         </motion.div>
@@ -342,7 +334,7 @@ function Home() {
       <div className="um-marquee">
         <div className="um-marquee-track">
           {[...MARQUEE_PRICES, ...MARQUEE_PRICES].map((m, i) => (
-            <span key={i} className="um-marquee-item">★ {m.label} — {formatPrice(m.gbp)}<span className="um-marquee-sep">✦</span></span>
+            <span key={i} className="um-marquee-item">★ {m.label} — {formatPrice(m.pkr)}<span className="um-marquee-sep">✦</span></span>
           ))}
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
+import { formatPriceDate } from "../config/pricing";
 
 const CATEGORY_META = {
   produce:  { label: "Fresh Produce",   color: "#7E8C5E" },
@@ -22,6 +23,7 @@ function ShoppingList() {
   const { addToast } = useToast();
   const [items, setItems] = useState([]);
   const [estimatedTotal, setEstimatedTotal] = useState(0);
+  const [pricesUpdatedAt, setPricesUpdatedAt] = useState(null);
   const [planId, setPlanId] = useState(null);
   const [shoppingListId, setShoppingListId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -92,6 +94,7 @@ function ShoppingList() {
       );
       setItems(res.data.items || []);
       setEstimatedTotal(res.data.estimated_total || 0);
+      setPricesUpdatedAt(res.data.prices_updated_at || null);
       setShoppingListId(res.data.id);
     } catch {
       setItems([]);
@@ -461,7 +464,7 @@ function ShoppingList() {
                       style={inputStyle}
                     />
                     <input
-                      placeholder="£ Price"
+                      placeholder="Rs Price"
                       type="number"
                       min="0"
                       step="0.01"
@@ -556,7 +559,7 @@ function ShoppingList() {
 
               {/* Total */}
               <p style={{ fontSize: "0.82rem", color: "var(--um-ink-mute)", textAlign: "center", fontStyle: "italic", marginTop: "1rem" }}>
-                Estimated cost of raw ingredients. The per-serving cost on each recipe is an approximate guide.
+                Estimated cost of raw ingredients in PKR{pricesUpdatedAt ? `, using prices last updated ${formatPriceDate(pricesUpdatedAt)}` : ""}. The per-serving cost on each recipe is an approximate guide.
               </p>
               <div className="um-shopping-total-row" style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",

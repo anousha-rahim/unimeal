@@ -13,6 +13,14 @@ router.post("/register", async (req, res) => {
   try {
     const { email, password, display_name, is_vegetarian, is_vegan, is_gluten_free } = req.body;
 
+    // ACC-1 / ACC-2: required fields and a minimum password length, checked on the server too
+    if (!email || !password || !display_name) {
+      return res.status(400).json({ error: "Name, email and password are required." });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters." });
+    }
+
     // Check if email already exists
     const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
     if (existing.rows.length > 0) {
@@ -192,6 +200,33 @@ router.patch("/password", auth, async (req, res) => {
     res.json({ message: "Password updated." });
   } catch (err) {
     console.error("Password update error:", err.message);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+// ==========================================
+// DELETE /api/auth/account
+// ACC-8: deletes the account and all personal data.
+// Plans, entries, shopping lists, saved recipes and ratings are removed by
+// ON DELETE CASCADE (OTH-1); recipes the user created stay in the catalogue
+// without an author (created_by is set to NULL).
+// Body: { password } to confirm.
+// ==========================================
+router.delete("/account", auth, async (req, res) => {
+  try {
+    const { password } = req.body || {};
+    if (!password) return res.status(400).json({ error: "Enter your password to confirm." });
+
+    const result = await pool.query("SELECT password_hash FROM users WHERE id = $1", [req.user.id]);
+    if (result.rows.length === 0) return res.status(404).json({ error: "User not found." });
+
+    const valid = await bcrypt.compare(password, result.rows[0].password_hash);
+    if (!valid) return res.status(400).json({ error: "Password is incorrect." });
+
+    await pool.query("DELETE FROM users WHERE id = $1", [req.user.id]);
+    res.json({ message: "Your account and personal data have been deleted." });
+  } catch (err) {
+    console.error("Delete account error:", err.message);
     res.status(500).json({ error: "Server error." });
   }
 });

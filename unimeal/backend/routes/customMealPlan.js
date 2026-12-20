@@ -25,7 +25,7 @@ function shuffle(arr) {
 router.post("/", auth, async (req, res) => {
   try {
     const {
-      budget = 999,
+      budget = 100000, // max PKR per serving
       is_vegetarian = false,
       is_vegan = false,
       is_gluten_free = false,
@@ -107,7 +107,7 @@ router.post("/", auth, async (req, res) => {
       await pool.query(
         `INSERT INTO meal_plan_entries (meal_plan_id, recipe_id, day_of_week, meal_slot)
          VALUES ($1, $2, $3, $4)
-         ON CONFLICT (meal_plan_id, day_of_week, meal_slot) DO UPDATE SET recipe_id = EXCLUDED.recipe_id`,
+         ON CONFLICT (meal_plan_id, day_of_week, meal_slot) DO UPDATE SET recipe_id = EXCLUDED.recipe_id, is_mess = FALSE`,
         [planId, entry.recipe_id, entry.day, entry.slot]
       );
     }
