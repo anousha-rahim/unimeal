@@ -1,0 +1,326 @@
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import axios from "axios";
+import { useAuth } from "../context/AuthContext";
+import { useToast } from "../components/Toast";
+import Footer from "../components/Footer";
+import LoadingScreen from "../components/LoadingScreen";
+
+const DIETARY_OPTIONS = ["Vegetarian", "Vegan", "Gluten-free", "Dairy-free", "Nut-free", "High-protein", "Halal", "Pescatarian"];
+
+function Profile() {
+  const { user, token, login, logout } = useAuth();
+  const navigate = useNavigate();
+  const { addToast } = useToast();
+  const [savedRecipes, setSavedRecipes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editBio, setEditBio] = useState("");
+  const [editDietary, setEditDietary] = useState([]);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [avatarSrc, setAvatarSrc] = useState(null);
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    if (!user) { navigate("/login"); return; }
+    setEditName(user.display_name || "");
+    setEditBio(user.bio || "");
+    const prefs = [];
+    if (user.is_vegetarian) prefs.push("Vegetarian");
+    if (user.is_vegan) prefs.push("Vegan");
+    if (user.is_gluten_free) prefs.push("Gluten-free");
+    setEditDietary(prefs);
+    fetchSavedRecipes();
+  }, [user]);
+
+  const fetchSavedRecipes = async () => {
+    try {
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/recipes/saved/list`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setSavedRecipes(res.data);
+    } catch (err) {
+      console.error("Failed to fetch saved recipes:", err);
+    }
+    setLoading(false);
+  };
+
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setAvatarSrc(ev.target.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    setSavingEdit(true);
+    try {
+      // Update display name via auth endpoint if available, otherwise just update local
+      const updatedUser = {
+        ...user,
+        display_name: editName,
+        bio: editBio,
+        is_vegetarian: editDietary.includes("Vegetarian"),
+        is_vegan: editDietary.includes("Vegan"),
+        is_gluten_free: editDietary.includes("Gluten-free"),
+      };
+      // Try to update on backend
+      try {
+        await axios.patch(`${process.env.REACT_APP_API_URL}/api/auth/profile`, {
+          display_name: editName,
+          bio: editBio,
+          is_vegetarian: updatedUser.is_vegetarian,
+          is_vegan: updatedUser.is_vegan,
+          is_gluten_free: updatedUser.is_gluten_free,
+        }, { headers: { Authorization: `Bearer ${token}` } });
+      } catch {
+        // If no endpoint, update local only
+      }
+      login(updatedUser, token);
+      addToast("Profile updated!", "success");
+      setEditOpen(false);
+    } catch (err) {
+      addToast("Could not update profile", "error");
+    }
+    setSavingEdit(false);
+  };
+
+  const toggleDiet = (d) => {
+    setEditDietary(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
+  };
+
+  const unsaveRecipe = async (id, e) => {
+    e.stopPropagation();
+    try {
+      await axios.post(`${process.env.REACT_APP_API_URL}/api/recipes/${id}/save`, {},
+        { headers: { Authorization: `Bearer ${token}` } });
+      setSavedRecipes(prev => prev.filter(r => r.id !== id));
+      addToast("Recipe removed from saved", "info");
+    } catch { addToast("Could not remove recipe", "error"); }
+  };
+
+  if (!user) return null;
+  if (loading) return <LoadingScreen message="Loading your profile..." />;
+
+  const initial = user.display_name ? user.display_name.charAt(0).toUpperCase() : "?";
+  const dietaryTags = [
+    user.is_vegetarian && "Vegetarian",
+    user.is_vegan && "Vegan",
+    user.is_gluten_free && "Gluten Free",
+  ].filter(Boolean);
+
+  return (
+    <div className="um-inner-page">
+
+      {/* Hero banner */}
+      <div className="um-page-banner um-bg-ink um-profile-banner">
+        <div className="um-container">
+          <div className="um-profile-hero">
+            <div className="um-profile-avatar-wrap">
+              {avatarSrc ? (
+                <img src={avatarSrc} alt="Avatar" className="um-profile-avatar-img" />
+              ) : (
+                <div className="um-profile-avatar-letter">{initial}</div>
+              )}
+              <button
+                className="um-profile-avatar-edit"
+                onClick={() => fileRef.current?.click()}
+                title="Change photo"
+              >
+                ✎
+              </button>
+              <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatarChange} />
+            </div>
+            <div className="um-profile-hero-info">
+              <p className="um-script um-script-light" style={{ fontSize: "1.1rem", marginBottom: "0.25rem" }}>your cookbook</p>
+              <h1 className="um-page-banner-title" style={{ fontSize: "2.2rem" }}>{user.display_name}</h1>
+              <p className="um-profile-email">{user.email}</p>
+              {user.bio && <p className="um-profile-bio">{user.bio}</p>}
+              {dietaryTags.length > 0 && (
+                <div className="um-profile-diet-tags">
+                  {dietaryTags.map(t => <span key={t} className="um-stamp-tag um-tag-veg">{t}</span>)}
+                </div>
+              )}
+            </div>
+            <div className="um-profile-hero-actions">
+              <button className="um-btn um-btn-outline um-btn-light" onClick={() => setEditOpen(true)}>
+                Edit Profile
+              </button>
+              <button className="um-btn um-btn-ghost um-btn-sm um-btn-light" onClick={logout}>
+                Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats bar */}
+      <div className="um-profile-stats-bar um-bg-paper-deep">
+        <div className="um-container um-profile-stats-row">
+          <div className="um-profile-stat">
+            <span className="um-profile-stat-num">{savedRecipes.length}</span>
+            <span className="um-profile-stat-label">Saved Recipes</span>
+          </div>
+          <div className="um-profile-stat">
+            <span className="um-profile-stat-num">{dietaryTags.length || "None"}</span>
+            <span className="um-profile-stat-label">Dietary Prefs</span>
+          </div>
+          <div className="um-profile-stat">
+            <Link to="/meal-planner" className="um-profile-stat-num um-profile-stat-link">Planner →</Link>
+            <span className="um-profile-stat-label">Go to Planner</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Saved Recipes */}
+      <div className="um-section um-bg-paper">
+        <div className="um-container">
+          <div className="um-profile-section-header">
+            <p className="um-script" style={{ color: "var(--um-terracotta)" }}>your collection</p>
+            <h2 className="um-section-heading">Saved Recipes</h2>
+          </div>
+
+          {savedRecipes.length === 0 ? (
+            <div className="um-empty-state">
+              <div className="um-empty-icon">🔖</div>
+              <h3>Nothing saved yet</h3>
+              <p>Browse recipes and tap Save to build your collection.</p>
+              <Link to="/recipes" className="um-btn um-btn-primary" style={{ marginTop: "1rem" }}>
+                Browse Recipes
+              </Link>
+            </div>
+          ) : (
+            <div className="um-profile-recipes-grid">
+              {savedRecipes.map(recipe => (
+                <div
+                  key={recipe.id}
+                  className="um-profile-recipe-card"
+                  onClick={() => navigate(`/recipes/${recipe.id}`)}
+                >
+                  <div className="um-profile-recipe-img">
+                    {recipe.image_url ? (
+                      <img src={recipe.image_url} alt={recipe.title} loading="lazy" />
+                    ) : (
+                      <div className="um-recipe-pin-placeholder"><span>🍽</span></div>
+                    )}
+                    <span className="um-pin-cost">£{parseFloat(recipe.cost_per_serving).toFixed(2)}</span>
+                    <button
+                      className="um-profile-unsave"
+                      onClick={(e) => unsaveRecipe(recipe.id, e)}
+                      title="Remove from saved"
+                    >
+                      ♥
+                    </button>
+                  </div>
+                  <div className="um-profile-recipe-body">
+                    <h3 className="um-profile-recipe-title">{recipe.title}</h3>
+                    <div className="um-pin-meta">
+                      <span>{recipe.prep_time} min</span>
+                      <span className="um-pin-dot">·</span>
+                      <span style={{ textTransform: "capitalize" }}>{recipe.difficulty}</span>
+                    </div>
+                    <div className="um-pin-tags" style={{ marginTop: "0.5rem" }}>
+                      {recipe.cuisine && <span className="um-stamp-tag um-tag-cuisine">{recipe.cuisine}</span>}
+                      {recipe.is_vegetarian && <span className="um-stamp-tag um-tag-veg">Veg</span>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Account Details */}
+      <div className="um-section um-bg-warm-white">
+        <div className="um-container">
+          <div className="um-profile-section-header">
+            <p className="um-script" style={{ color: "var(--um-terracotta)" }}>your details</p>
+            <h2 className="um-section-heading">Account</h2>
+          </div>
+          <div className="um-profile-details-card">
+            <div className="um-profile-detail-row">
+              <span className="um-profile-detail-label">Name</span>
+              <span className="um-profile-detail-val">{user.display_name}</span>
+            </div>
+            <div className="um-profile-detail-row">
+              <span className="um-profile-detail-label">Email</span>
+              <span className="um-profile-detail-val">{user.email}</span>
+            </div>
+            <div className="um-profile-detail-row">
+              <span className="um-profile-detail-label">Bio</span>
+              <span className="um-profile-detail-val">{user.bio || "—"}</span>
+            </div>
+            <div className="um-profile-detail-row">
+              <span className="um-profile-detail-label">Dietary</span>
+              <span className="um-profile-detail-val">
+                {dietaryTags.length > 0 ? dietaryTags.join(", ") : "No preferences set"}
+              </span>
+            </div>
+            <button className="um-btn um-btn-primary" style={{ marginTop: "1.5rem" }} onClick={() => setEditOpen(true)}>
+              Edit Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Edit Modal */}
+      {editOpen && (
+        <div className="um-modal-overlay" onClick={() => setEditOpen(false)}>
+          <div className="um-modal-box um-profile-edit-modal" onClick={e => e.stopPropagation()}>
+            <div className="um-modal-header">
+              <h3 className="um-modal-title">Edit Profile</h3>
+              <button className="um-modal-close" onClick={() => setEditOpen(false)}>✕</button>
+            </div>
+            <form onSubmit={handleSaveEdit} className="um-profile-edit-form">
+              <div className="um-form-field">
+                <label className="um-form-label">Display Name</label>
+                <input
+                  type="text"
+                  className="um-form-input"
+                  value={editName}
+                  onChange={e => setEditName(e.target.value)}
+                  placeholder="Your name"
+                />
+              </div>
+              <div className="um-form-field">
+                <label className="um-form-label">Bio</label>
+                <textarea
+                  className="um-review-textarea"
+                  value={editBio}
+                  onChange={e => setEditBio(e.target.value)}
+                  placeholder="A short bio about yourself"
+                  rows={3}
+                />
+              </div>
+              <div className="um-form-field">
+                <label className="um-form-label">Dietary Preferences</label>
+                <div className="um-diet-pills" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
+                  {DIETARY_OPTIONS.map(d => (
+                    <label key={d} className={`um-diet-pill ${editDietary.includes(d) ? "active" : ""}`}>
+                      <input type="checkbox" checked={editDietary.includes(d)} onChange={() => toggleDiet(d)} />
+                      {d}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="um-modal-actions">
+                <button type="button" className="um-btn um-btn-outline" onClick={() => setEditOpen(false)}>Cancel</button>
+                <button type="submit" className="um-btn um-btn-primary" disabled={savingEdit}>
+                  {savingEdit ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <Footer />
+    </div>
+  );
+}
+
+export default Profile;
