@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "make-maintainer": "node scripts/make-maintainer.js"
+    "make-maintainer": "node scripts/make-maintainer.js",
+    "test:srs": "node tests/srs-key-tests.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
