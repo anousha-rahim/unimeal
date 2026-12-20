@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
-import { EATING_OUT_PRICE_PER_MEAL, formatPriceDate } from "../config/pricing";
+import { useEatingOutPrice, formatPriceDate } from "../config/pricing";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const DAY_LABELS = { monday: "Mon", tuesday: "Tue", wednesday: "Wed", thursday: "Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" };
@@ -15,6 +15,7 @@ const MEAL_LABELS = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" }
 function MealPlanner() {
   const { token, user, formatPrice } = useAuth();
   const { addToast } = useToast();
+  const eatingOut = useEatingOutPrice();
   const [plan, setPlan] = useState(null);
   const [entries, setEntries] = useState({});
   const [recipes, setRecipes] = useState([]);
@@ -226,7 +227,7 @@ function MealPlanner() {
   const cookedCount = cookedEntries.length;
   const messCount = mealCount - cookedCount;
   // BUD-4: estimated savings compared with eating out for the same meals
-  const eatingOutTotal = cookedCount * EATING_OUT_PRICE_PER_MEAL;
+  const eatingOutTotal = cookedCount * eatingOut.median;
   const savings = eatingOutTotal - weekTotal;
   const filteredRecipes = recipes.filter(r => r.title.toLowerCase().includes(modalSearch.toLowerCase()));
 
@@ -410,7 +411,7 @@ function MealPlanner() {
                 {savings > 0
                   ? <>Eating out for these {cookedCount} meals would cost about {formatPrice(eatingOutTotal)}, so cooking saves you about <strong style={{ color: "#5C6B45" }}>{formatPrice(savings)}</strong> this week.</>
                   : <>Eating out for these {cookedCount} meals would cost about {formatPrice(eatingOutTotal)}.</>}
-                {" "}(Based on {formatPrice(EATING_OUT_PRICE_PER_MEAL)} per meal eaten out.)
+                {" "}(Based on {formatPrice(eatingOut.median)} per meal eaten out{eatingOut.sample_size > 0 ? `, the middle price of ${eatingOut.sample_size} meals on GIKI restaurant menus` : ""}.)
               </p>
             )}
           </div>

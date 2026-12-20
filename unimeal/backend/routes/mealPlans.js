@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const auth = require("../middleware/auth");
+const { findAccessiblePlan } = require("../db/access");
 
 // All meal plan routes require login
 router.use(auth);
@@ -112,12 +113,9 @@ router.post("/:id/entries", async (req, res) => {
       return res.status(400).json({ error: "Choose a recipe or mark the slot as a mess meal." });
     }
 
-    // Verify the meal plan belongs to this user
-    const plan = await pool.query(
-      "SELECT * FROM meal_plans WHERE id = $1 AND user_id = $2",
-      [meal_plan_id, req.user.id]
-    );
-    if (plan.rows.length === 0) {
+    // Verify the plan is this user's own, or their group's shared plan (SEC-3, GRP-2)
+    const plan = await findAccessiblePlan(meal_plan_id, req.user.id);
+    if (!plan) {
       return res.status(404).json({ error: "Meal plan not found." });
     }
 
@@ -156,12 +154,9 @@ router.delete("/:id/entries/:entryId", async (req, res) => {
   try {
     const { id, entryId } = req.params;
 
-    // Verify ownership
-    const plan = await pool.query(
-      "SELECT * FROM meal_plans WHERE id = $1 AND user_id = $2",
-      [id, req.user.id]
-    );
-    if (plan.rows.length === 0) {
+    // Verify the plan is this user's own, or their group's shared plan (SEC-3, GRP-2)
+    const plan = await findAccessiblePlan(id, req.user.id);
+    if (!plan) {
       return res.status(404).json({ error: "Meal plan not found." });
     }
 

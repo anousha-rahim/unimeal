@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import axios from "axios";
 
 const AuthContext = createContext();
 
@@ -32,6 +33,21 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
+  // Refresh the saved user from the server once per visit, so changes made
+  // elsewhere (such as being given the data maintainer role) show up.
+  useEffect(() => {
+    if (!token) return;
+    axios.get(`${process.env.REACT_APP_API_URL}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => {
+        setUser((prev) => {
+          const merged = { ...(prev || {}), ...res.data };
+          localStorage.setItem("user", JSON.stringify(merged));
+          return merged;
+        });
+      })
+      .catch(() => {});
+  }, [token]);
+
   const login = (userData, authToken) => {
     setUser(userData);
     setToken(authToken);
@@ -64,6 +80,7 @@ export function AuthProvider({ children }) {
     login,
     logout,
     isAuthenticated: !!token,
+    isMaintainer: user?.role === "maintainer", // DAT-2
     currency,
     setCurrency,
     formatPrice,

@@ -14,6 +14,8 @@ import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import Home from "./pages/Home";
 import CustomMealPlan from "./pages/CustomMealPlan";
+import GroupKitchen from "./pages/GroupKitchen";
+import AdminPrices from "./pages/AdminPrices";
 import { ThemeProvider } from "./context/ThemeContext";
 import { TempRecipesProvider } from "./context/TempRecipesContext";
 import { NotificationProvider } from "./context/NotificationContext";
@@ -51,6 +53,9 @@ function AppInner() {
         <Route path="/register"         element={<Register />} />
         <Route path="/profile"          element={<Profile />} />
         <Route path="/custom-meal-plan" element={<CustomMealPlan />} />
+        <Route path="/group"            element={<GroupKitchen />} />
+        <Route path="/group/join/:code" element={<GroupKitchen />} />
+        <Route path="/admin/prices"     element={<AdminPrices />} />
         <Route path="*"                 element={<NotFound />} />
       </Routes>
       <HelpButton />

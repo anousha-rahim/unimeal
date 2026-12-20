@@ -8,6 +8,9 @@ const recipeRoutes = require("./routes/recipes");
 const mealPlanRoutes = require("./routes/mealPlans");
 const shoppingListRoutes = require("./routes/shoppingLists");
 const customMealPlanRoutes = require("./routes/customMealPlan"); // NEW
+const groupRoutes = require("./routes/groups");
+const adminRoutes = require("./routes/admin");
+const metaRoutes = require("./routes/meta");
 
 const app = express();
 
@@ -29,6 +32,9 @@ app.use("/api/recipes", recipeRoutes);
 app.use("/api/meal-plans", mealPlanRoutes);
 app.use("/api/shopping-lists", shoppingListRoutes);
 app.use("/api/meal-plans/custom", customMealPlanRoutes); // NEW — custom plan generator
+app.use("/api/groups", groupRoutes);       // Group Kitchen (SRS 4.8)
+app.use("/api/admin", adminRoutes);        // data maintainers (SRS 4.6)
+app.use("/api/meta", metaRoutes);          // reference data, e.g. eating-out price
 
 // Basic health check
 app.get("/api/health", (req, res) => {

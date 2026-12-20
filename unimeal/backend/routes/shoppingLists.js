@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const auth = require("../middleware/auth");
+const { findAccessiblePlan, planAccessSql } = require("../db/access");
 
 // All shopping list routes require login
 router.use(auth);
@@ -16,12 +17,9 @@ router.post("/generate/:mealPlanId", async (req, res) => {
   try {
     const { mealPlanId } = req.params;
 
-    // Verify ownership
-    const plan = await pool.query(
-      "SELECT * FROM meal_plans WHERE id = $1 AND user_id = $2",
-      [mealPlanId, req.user.id]
-    );
-    if (plan.rows.length === 0) {
+    // Verify the plan is this user's own, or their group's shared plan (SEC-3, GRP-2)
+    const plan = await findAccessiblePlan(mealPlanId, req.user.id);
+    if (!plan) {
       return res.status(404).json({ error: "Meal plan not found." });
     }
 
@@ -104,12 +102,9 @@ router.get("/:mealPlanId", async (req, res) => {
   try {
     const { mealPlanId } = req.params;
 
-    // Verify ownership
-    const plan = await pool.query(
-      "SELECT * FROM meal_plans WHERE id = $1 AND user_id = $2",
-      [mealPlanId, req.user.id]
-    );
-    if (plan.rows.length === 0) {
+    // Verify the plan is this user's own, or their group's shared plan (SEC-3, GRP-2)
+    const plan = await findAccessiblePlan(mealPlanId, req.user.id);
+    if (!plan) {
       return res.status(404).json({ error: "Meal plan not found." });
     }
 
@@ -161,7 +156,7 @@ router.patch("/items/:itemId/check", async (req, res) => {
   try {
     const { itemId } = req.params;
 
-    // SEC-3: only toggle items on a list that belongs to this user
+    // SEC-3: only toggle items on this user's list, or their group's shared list
     const result = await pool.query(
       `UPDATE shopping_list_items sli
           SET is_checked = NOT sli.is_checked
@@ -169,7 +164,7 @@ router.patch("/items/:itemId/check", async (req, res) => {
          JOIN meal_plans mp ON mp.id = sl.meal_plan_id
         WHERE sli.id = $1
           AND sli.shopping_list_id = sl.id
-          AND mp.user_id = $2
+          AND ${planAccessSql(2)}
         RETURNING sli.*`,
       [itemId, req.user.id]
     );

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const auth = require("../middleware/auth");
+const { isMaintainer } = require("../db/access");
 
 // ==========================================
 // GET /api/recipes/saved/list
@@ -303,7 +304,10 @@ router.put("/:id", auth, async (req, res) => {
     const { id } = req.params;
     const recipe = await pool.query("SELECT * FROM recipes WHERE id = $1", [id]);
     if (recipe.rows.length === 0) return res.status(404).json({ error: "Recipe not found." });
-    if (recipe.rows[0].created_by !== req.user.id) return res.status(403).json({ error: "You can only edit recipes you created." });
+    // REC-7: only the creator; DAT-2: team recipes (no creator) only by data maintainers
+    const owner = recipe.rows[0].created_by;
+    const allowed = owner === req.user.id || (owner === null && await isMaintainer(req.user.id));
+    if (!allowed) return res.status(403).json({ error: "You can only edit recipes you created." });
 
     const { title, description, instructions, cost_per_serving, prep_time, difficulty, cuisine, servings, is_vegetarian, is_vegan, is_gluten_free } = req.body;
     await pool.query(
@@ -348,7 +352,10 @@ router.delete("/:id", auth, async (req, res) => {
       return res.status(404).json({ error: "Recipe not found." });
     }
 
-    if (recipe.rows[0].created_by !== req.user.id) {
+    // REC-7: only the creator; DAT-2: team recipes (no creator) only by data maintainers
+    const owner = recipe.rows[0].created_by;
+    const allowed = owner === req.user.id || (owner === null && await isMaintainer(req.user.id));
+    if (!allowed) {
       return res.status(403).json({ error: "You can only delete recipes you created." });
     }
 

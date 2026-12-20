@@ -106,6 +106,7 @@ router.post("/login", async (req, res) => {
         is_vegetarian: user.is_vegetarian,
         is_vegan: user.is_vegan,
         is_gluten_free: user.is_gluten_free,
+        role: user.role,
       },
     });
   } catch (err) {
@@ -122,7 +123,7 @@ router.post("/login", async (req, res) => {
 router.get("/me", auth, async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id, email, display_name, bio, is_vegetarian, is_vegan, is_gluten_free, weekly_budget, created_at FROM users WHERE id = $1",
+      "SELECT id, email, display_name, bio, is_vegetarian, is_vegan, is_gluten_free, weekly_budget, role, created_at FROM users WHERE id = $1",
       [req.user.id]
     );
 
@@ -222,6 +223,18 @@ router.delete("/account", auth, async (req, res) => {
 
     const valid = await bcrypt.compare(password, result.rows[0].password_hash);
     if (!valid) return res.status(400).json({ error: "Password is incorrect." });
+
+    // Groups this user created pass to the longest-standing other member,
+    // so roommates keep their shared plan (GRP-5). Empty groups are removed.
+    await pool.query(
+      `UPDATE groups g
+          SET created_by = (SELECT gm.user_id FROM group_members gm
+                             WHERE gm.group_id = g.id AND gm.user_id <> $1
+                             ORDER BY gm.joined_at, gm.user_id LIMIT 1)
+        WHERE g.created_by = $1
+          AND EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = g.id AND gm.user_id <> $1)`,
+      [req.user.id]
+    );
 
     await pool.query("DELETE FROM users WHERE id = $1", [req.user.id]);
     res.json({ message: "Your account and personal data have been deleted." });
