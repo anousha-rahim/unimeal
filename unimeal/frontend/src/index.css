@@ -5488,3 +5488,9 @@
 
 /* ── Fix um-modal-box to always have position:relative for absolute children ── */
 .um-modal-box { position: relative; }
+
+/* Group Kitchen: list and split side by side, stacked on small screens */
+@media (max-width: 820px) {
+  .um-group-list-grid { grid-template-columns: 1fr !important; }
+  .um-group-list-grid > div:last-child { position: static !important; }
+}

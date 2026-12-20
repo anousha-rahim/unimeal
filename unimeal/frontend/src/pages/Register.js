@@ -5,7 +5,11 @@ import { useNavigate } from "react-router-dom";
 
 function Register() {
   const navigate = useNavigate();
-  useEffect(() => { navigate("/login?mode=signup", { replace: true }); }, [navigate]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("mode", "signup");
+    navigate(`/login?${params.toString()}`, { replace: true });
+  }, [navigate]);
   return null;
 }
 

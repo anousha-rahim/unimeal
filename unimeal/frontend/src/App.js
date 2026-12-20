@@ -34,7 +34,11 @@ function AppInner() {
     const isNowLoggedIn = !!user;
     if (wasLoggedOut && isNowLoggedIn) {
       // Show tour on every login
-      setTimeout(() => setShowTour(true), 900);
+      // Not on a Group Kitchen invite: the tour would cover the Join button
+      // and its "Browse Recipes" step would take them away from the invite.
+      setTimeout(() => {
+        if (!window.location.pathname.startsWith("/group/join/")) setShowTour(true);
+      }, 900);
     }
     prevUserRef.current = user ?? null;
   }, [user]);

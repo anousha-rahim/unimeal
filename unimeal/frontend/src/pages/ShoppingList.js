@@ -5,18 +5,8 @@ import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
 import { formatPriceDate } from "../config/pricing";
+import { CATEGORY_META, formatQuantity } from "../config/shopping";
 
-const CATEGORY_META = {
-  produce:  { label: "Fresh Produce",   color: "#7E8C5E" },
-  meat:     { label: "Meat & Fish",     color: "#C1440E" },
-  protein:  { label: "Protein",         color: "#C1440E" },
-  dairy:    { label: "Dairy",           color: "#DDA528" },
-  frozen:   { label: "Frozen",          color: "#4A7BA6" },
-  carbs:    { label: "Carbs & Grains",  color: "#8B6B3D" },
-  pantry:   { label: "Pantry Staples",  color: "#8B6B3D" },
-  custom:   { label: "My Custom Items", color: "#8B5E3C" },
-  other:    { label: "Other",           color: "#888" },
-};
 
 function ShoppingList() {
   const { token, formatPrice } = useAuth();
@@ -543,7 +533,7 @@ function ShoppingList() {
                         }}>{item.name}</span>
                         {item.total_quantity && (
                           <span className="um-shopping-item-qty" style={{ fontSize: "0.82rem", color: "var(--um-ink-mute)", flexShrink: 0 }}>
-                            {parseFloat(item.total_quantity).toFixed(2)} {item.unit}
+                            {formatQuantity(item.total_quantity, item.unit)}
                           </span>
                         )}
                         {item.estimated_cost != null && (

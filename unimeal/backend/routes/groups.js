@@ -4,10 +4,52 @@ const router = express.Router();
 const pool = require("../config/db");
 const auth = require("../middleware/auth");
 
-// SRS 4.8 Group Kitchen. All routes need a logged-in user.
-router.use(auth);
-
 const MAX_MEMBERS = 6; // GRP-1: groups of 2 to 6
+
+// Invite codes are 6 characters, easy to read out or type:
+// no 0/O, 1/I/L. Stored in upper case.
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function newInviteCode() {
+  let code = "";
+  const bytes = crypto.randomBytes(6);
+  for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length];
+  return code;
+}
+
+// Accepts a bare code ("k7p2qx") or a whole invite link.
+function normaliseCode(input) {
+  const raw = String(input || "").trim();
+  const fromLink = raw.match(/\/group\/join\/([^/?#\s]+)/);
+  return (fromLink ? fromLink[1] : raw).replace(/[^A-Za-z0-9_-]/g, "").toUpperCase();
+}
+
+async function findGroupByCode(input) {
+  const code = normaliseCode(input);
+  if (!code) return null;
+  const r = await pool.query("SELECT * FROM groups WHERE UPPER(invite_code) = $1", [code]);
+  return r.rows[0] || null;
+}
+
+// ==========================================
+// GET /api/groups/invite/:code   (no login needed)
+// Preview an invite, so someone opening the link while logged out
+// can see which group it is before logging in or signing up.
+// Shows only the group name and how many places are taken.
+// ==========================================
+router.get("/invite/:code", async (req, res) => {
+  try {
+    const group = await findGroupByCode(req.params.code);
+    if (!group) return res.status(404).json({ error: "No group has this invite code." });
+    const n = await pool.query("SELECT COUNT(*)::int AS n FROM group_members WHERE group_id = $1", [group.id]);
+    res.json({ group: { id: group.id, name: group.name }, member_count: n.rows[0].n, max_members: MAX_MEMBERS });
+  } catch (err) {
+    console.error("Invite preview error:", err.message);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+// Everything below needs a logged-in user.
+router.use(auth);
 
 // GRP-3: split a total (whole rupees) equally. Any remainder goes one rupee
 // at a time to the longest-standing members, so the shares always add up
@@ -72,11 +114,16 @@ router.post("/", async (req, res) => {
     }
 
     await client.query("BEGIN");
-    const inviteCode = crypto.randomBytes(9).toString("base64url");
-    const g = await client.query(
-      "INSERT INTO groups (name, created_by, invite_code) VALUES ($1, $2, $3) RETURNING *",
-      [name, req.user.id, inviteCode]
-    );
+    let g = null;
+    for (let attempt = 0; attempt < 5 && !g; attempt++) {
+      const r = await client.query(
+        `INSERT INTO groups (name, created_by, invite_code) VALUES ($1, $2, $3)
+         ON CONFLICT (invite_code) DO NOTHING RETURNING *`,
+        [name, req.user.id, newInviteCode()]
+      );
+      g = r.rows.length ? r : null;
+    }
+    if (!g) throw new Error("Could not generate a unique invite code");
     await client.query("INSERT INTO group_members (group_id, user_id) VALUES ($1, $2)", [g.rows[0].id, req.user.id]);
     await client.query("COMMIT");
 
@@ -91,30 +138,17 @@ router.post("/", async (req, res) => {
 });
 
 // ==========================================
-// GET /api/groups/invite/:code
-// Preview an invite before joining
-// ==========================================
-router.get("/invite/:code", async (req, res) => {
-  try {
-    const g = await pool.query("SELECT id, name FROM groups WHERE invite_code = $1", [req.params.code]);
-    if (g.rows.length === 0) return res.status(404).json({ error: "This invite link is not valid." });
-    const members = await membersOf(g.rows[0].id);
-    res.json({ group: g.rows[0], member_count: members.length, max_members: MAX_MEMBERS });
-  } catch (err) {
-    console.error("Invite preview error:", err.message);
-    res.status(500).json({ error: "Server error." });
-  }
-});
-
-// ==========================================
 // POST /api/groups/join/:code
 // GRP-1: join a group through its invite link
 // ==========================================
-router.post("/join/:code", async (req, res) => {
+// POST /api/groups/join  { code }  — the "enter a code" form
+router.post("/join", (req, res) => joinGroup(req.body.code, req, res));
+router.post("/join/:code", (req, res) => joinGroup(req.params.code, req, res));
+
+async function joinGroup(codeInput, req, res) {
   try {
-    const g = await pool.query("SELECT * FROM groups WHERE invite_code = $1", [req.params.code]);
-    if (g.rows.length === 0) return res.status(404).json({ error: "This invite link is not valid." });
-    const group = g.rows[0];
+    const group = await findGroupByCode(codeInput);
+    if (!group) return res.status(404).json({ error: "No group has this invite code. Check it and try again." });
 
     const current = await groupOfUser(req.user.id);
     if (current && current.id === group.id) return res.json({ message: "You are already in this group.", group });
@@ -124,12 +158,15 @@ router.post("/join/:code", async (req, res) => {
     if (members.length >= MAX_MEMBERS) return res.status(400).json({ error: `This group is full (${MAX_MEMBERS} members).` });
 
     await pool.query("INSERT INTO group_members (group_id, user_id) VALUES ($1, $2)", [group.id, req.user.id]);
+    // The unique index on group_members(user_id) also stops a race
+    // where the same person joins two groups at once.
     res.status(201).json({ message: `You joined ${group.name}.`, group });
   } catch (err) {
+    if (err.code === "23505") return res.status(400).json({ error: "You are already in a group. Leave it first." });
     console.error("Join group error:", err.message);
     res.status(500).json({ error: "Server error." });
   }
-});
+}
 
 // ==========================================
 // DELETE /api/groups/:id/members/:userId
