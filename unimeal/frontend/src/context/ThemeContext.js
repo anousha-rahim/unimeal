@@ -21,7 +21,7 @@ export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(initialDark);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("um-dark", dark);
+    document.documentElement.classList.toggle("um-night", dark);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1C1712" : "#F2E7CF");
   }, [dark]);
 

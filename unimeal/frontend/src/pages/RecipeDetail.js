@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../components/Toast";
 import { useTempRecipes } from "../context/TempRecipesContext";
 import { useNotifications } from "../context/NotificationContext";
@@ -56,7 +55,6 @@ function RecipeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, token, formatPrice } = useAuth();
-  const { dark } = useTheme();
   const { addToast } = useToast();
   const { getTempRecipe, updateTempRecipe, deleteTempRecipe } = useTempRecipes();
   const { addNotification } = useNotifications();
@@ -359,7 +357,7 @@ function RecipeDetail() {
 
   /* ── paper-card style helper ── */
   const paperCard = {
-    background: dark ? "#a59079" : "var(--um-cream)",
+    background: "var(--um-cream)",
     boxShadow: "var(--um-shadow-card)",
     backgroundImage: "radial-gradient(rgba(42,30,18,0.025) 1px, transparent 1px)",
     backgroundSize: "18px 18px",
@@ -369,9 +367,9 @@ function RecipeDetail() {
   const pillBtn = (active) => ({
     display: "inline-flex", alignItems: "center", gap: "0.4rem",
     padding: "0.55rem 1.1rem", borderRadius: "999px",
-    border: `2px solid ${active ? "var(--um-terracotta)" : (dark ? "rgba(42,30,18,0.3)" : "rgba(42,30,18,0.25)")}`,
-    background: active ? "var(--um-terracotta)" : (dark ? "#a59079" : "var(--um-cream)"),
-    color: active ? (dark ? "#2A1E12" : "var(--um-cream)") : (dark ? "#2A1E12" : "var(--um-ink)"),
+    border: `2px solid ${active ? "var(--um-terracotta)" : "rgba(42,30,18,0.25)"}`,
+    background: active ? "var(--um-terracotta)" : "var(--um-cream)",
+    color: active ? "var(--um-cream)" : "var(--um-ink)",
     fontFamily: "var(--um-sans)", fontSize: "0.85rem", fontWeight: 600,
     cursor: "pointer", transition: "all 0.2s", letterSpacing: "0.02em",
   });
@@ -527,9 +525,9 @@ function RecipeDetail() {
                 ))}
               </ul>
               <button onClick={() => nutritionRef.current?.scrollIntoView({ behavior: "smooth" })}
-                style={{ width: "100%", padding: "0.75rem", background: dark ? "#a59079" : "var(--um-ink)", color: dark ? "#2A1E12" : "var(--um-cream)", border: "none", borderRadius: "999px", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer", letterSpacing: "0.04em", transition: "background 0.2s", marginBottom: "1rem" }}
+                style={{ width: "100%", padding: "0.75rem", background: "var(--um-ink)", color: "var(--um-cream)", border: "none", borderRadius: "999px", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer", letterSpacing: "0.04em", transition: "background 0.2s", marginBottom: "1rem" }}
                 onMouseEnter={e => e.currentTarget.style.background = "var(--um-terracotta)"}
-                onMouseLeave={e => e.currentTarget.style.background = dark ? "#a59079" : "var(--um-ink)"}
+                onMouseLeave={e => e.currentTarget.style.background = "var(--um-ink)"}
               >
                 Jump to nutrition ↓
               </button>
@@ -704,9 +702,9 @@ function RecipeDetail() {
               />
               <button onClick={user ? submitReview : () => navigate("/login")}
                 disabled={submittingReview}
-                style={{ marginTop: "1rem", padding: "0.75rem 1.75rem", background: dark ? "#a59079" : "var(--um-ink)", color: dark ? "#2A1E12" : "var(--um-cream)", border: "none", borderRadius: "999px", fontFamily: "var(--um-sans)", fontWeight: 600, fontSize: "0.88rem", letterSpacing: "0.04em", cursor: "pointer", transition: "background 0.2s" }}
+                style={{ marginTop: "1rem", padding: "0.75rem 1.75rem", background: "var(--um-ink)", color: "var(--um-cream)", border: "none", borderRadius: "999px", fontFamily: "var(--um-sans)", fontWeight: 600, fontSize: "0.88rem", letterSpacing: "0.04em", cursor: "pointer", transition: "background 0.2s" }}
                 onMouseEnter={e => e.currentTarget.style.background = "var(--um-terracotta)"}
-                onMouseLeave={e => e.currentTarget.style.background = dark ? "#a59079" : "var(--um-ink)"}
+                onMouseLeave={e => e.currentTarget.style.background = "var(--um-ink)"}
               >
                 {!user ? "Log in to review" : submittingReview ? "Posting…" : "Post review"}
               </button>

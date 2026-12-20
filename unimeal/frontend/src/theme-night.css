@@ -1,0 +1,128 @@
+/* ════════════════════════════════════════════════════════════
+   DARK THEME (Scope F1)
+   ThemeContext puts .um-night on <html>. It replaces the older
+   .um-dark rules above (a tan palette with low contrast), which no
+   longer apply. Nearly every colour in the app is a variable, so the
+   palette below does most of the work. theme-night.generated.css
+   covers rules in index.css that hard-code light colours; this file
+   loads after it for the hand-tuned fixes.
+   ════════════════════════════════════════════════════════════ */
+.um-night {
+  color-scheme: dark;
+  --um-paper:        #17130F;
+  --um-paper-deep:   #221C16;
+  --um-warm-white:   #1B1612;
+  --um-cream:        #29221B;
+  --um-ink:          #F3EAD8;
+  --um-ink-soft:     rgba(243,234,216,0.84);
+  --um-ink-mute:     rgba(243,234,216,0.66);
+  --um-ink-muted:    rgba(243,234,216,0.66);
+  --um-terracotta:   #E58A63;
+  --um-terracotta-d: #F09C78;
+  --um-mustard:      #EDC25A;
+  --um-sage:         #A9BC8A;
+  --um-sage-deep:    #C2D3A4;
+  --um-border:       rgba(243,234,216,0.16);
+  --um-shadow-card:  0 1px 0 rgba(255,255,255,0.04), 0 18px 40px -20px rgba(0,0,0,0.8);
+  --um-shadow-soft:  0 12px 28px -16px rgba(0,0,0,0.7);
+  --um-shadow-stamp: 0 0 0 2px rgba(229,138,99,0.25), 0 4px 14px -6px rgba(229,138,99,0.4);
+}
+.um-night body { background: var(--um-paper); color: var(--um-ink); }
+
+/* Banners, footer, navbar and the Custom Meal Plan page are dark in both
+   themes: keep their light text */
+.um-night .um-page-banner,
+.um-night .um-footer,
+.um-night .um-nav,
+.um-night .um-cmp-page {
+  --um-cream: #F7EFD9;
+  --um-paper: #F2E7CF;
+  --um-warm-white: #FAF5EC;
+}
+/* Ink sections can hold cards (e.g. "Three notebooks"), so they keep the
+   dark palette and only their own headings and text are lightened */
+.um-night .um-bg-ink { background: linear-gradient(180deg, #0F0C09 0%, #080604 100%); color: var(--um-ink); }
+.um-night .um-bg-ink h2, .um-night .um-bg-ink h3, .um-night .um-bg-ink p { color: var(--um-ink); }
+.um-night .um-method-card { background: var(--um-paper-deep); border-color: var(--um-border); }
+.um-night .um-method-card p { color: var(--um-ink-soft); }
+
+/* Post-it category notes stay yellow, so their text stays dark */
+.um-night .um-cat-tile {
+  --um-ink: #2A1E12;
+  --um-ink-soft: rgba(42,30,18,0.78);
+  filter: brightness(0.88);
+}
+
+/* Navbar: solid dark bar once scrolled */
+.um-night .um-nav.is-scrolled { background: rgba(16,13,10,0.94); border-bottom: 1px solid var(--um-border); }
+.um-night .um-nav .um-nav-link,
+.um-night .um-nav .um-nav-username,
+.um-night .um-nav .um-brand-serif,
+.um-night .um-nav .um-theme-toggle { color: #F3EAD8; }
+.um-night .um-nav .um-nav-link.active,
+.um-night .um-nav .um-nav-link:hover { color: var(--um-terracotta); }
+.um-night .um-hamburger span { background: #F3EAD8; }
+.um-night .um-theme-toggle:hover { background: rgba(243,234,216,0.1); }
+
+/* Buttons: primary is a solid accent with dark text; outline keeps a visible edge */
+.um-night .um-btn-primary { background: var(--um-terracotta); color: #1A120C; }
+.um-night .um-btn-primary:hover { background: var(--um-terracotta-d); color: #1A120C; }
+.um-night .um-btn-outline { color: var(--um-ink); border-color: rgba(243,234,216,0.4); }
+.um-night .um-btn-outline:hover { background: var(--um-ink); color: #17130F; }
+
+/* Hard-coded light sections and cards (React writes inline colours as rgb()) */
+.um-night [style*="background"][style*="rgb(250, 245, 236)"],
+.um-night [style*="background"][style*="rgb(247, 239, 217)"],
+.um-night [style*="background: rgb(255, 255, 255)"],
+.um-night [style*="background: white"],
+.um-night [style*="background-color: rgb(255, 255, 255)"] { background: var(--um-paper-deep) !important; }
+/* Translucent cream bars and panels (e.g. the recipe page's section bar) */
+.um-night [style*="background: rgba(247, 239, 217"],
+.um-night [style*="background: rgba(250, 245, 236"] { background: rgba(27,22,18,0.94) !important; }
+/* Inline brown ink text; "; color:" skips border-color and background-color */
+.um-night [style^="color: rgb(42, 30, 18)"],
+.um-night [style*="; color: rgb(42, 30, 18)"] { color: var(--um-ink) !important; }
+.um-night [style^="color: rgba(42, 30, 18"],
+.um-night [style*="; color: rgba(42, 30, 18"] { color: var(--um-ink-mute) !important; }
+.um-night [style*="border: 1px solid rgba(42, 30, 18"],
+.um-night [style*="border: 1.5px solid rgba(42, 30, 18"],
+.um-night [style*="border: 2px solid rgba(42, 30, 18"],
+.um-night [style*="border-bottom: 1px solid rgba(42, 30, 18"],
+.um-night [style*="border-top: 1px solid rgba(42, 30, 18"] { border-color: var(--um-border) !important; }
+
+/* Form fields */
+.um-night input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.um-night textarea,
+.um-night select {
+  background-color: #2E2620;
+  color: var(--um-ink);
+  border-color: rgba(243,234,216,0.22);
+}
+.um-night input::placeholder,
+.um-night textarea::placeholder { color: rgba(243,234,216,0.45); }
+.um-night input[style*="background: transparent"] { background-color: transparent; }
+
+/* Photos a little softer so they don't glare */
+.um-night img { filter: brightness(0.9); }
+
+
+/* Sections the light theme forces to cream (Recipes page): give them the
+   dark palette instead. Their inline variables lose to !important here. */
+.um-night .um-force-light,
+.um-night .um-force-light section.um-browse-section {
+  --um-ink:        #F3EAD8 !important;
+  --um-ink-soft:   rgba(243,234,216,0.84) !important;
+  --um-ink-mute:   rgba(243,234,216,0.66) !important;
+  --um-ink-muted:  rgba(243,234,216,0.66) !important;
+  --um-cream:      #29221B !important;
+  --um-warm-white: #1B1612 !important;
+  --um-paper:      #17130F !important;
+  --um-paper-deep: #221C16 !important;
+  --um-terracotta: #E58A63 !important;
+  --um-mustard:    #EDC25A !important;
+  --um-sage:       #A9BC8A !important;
+  --um-sage-deep:  #C2D3A4 !important;
+  --um-border:     rgba(243,234,216,0.16) !important;
+}
+.um-night .um-force-light,
+.um-night .um-force-light section.um-browse-section { background: var(--um-paper) !important; color: var(--um-ink) !important; }
