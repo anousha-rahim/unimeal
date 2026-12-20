@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "./Toast";
 import { useNotifications } from "../context/NotificationContext";
 import SetBudgetModal from "./SetBudgetModal";
+import { useTheme } from "../context/ThemeContext";
 
 const DARK_HERO_PATHS  = ["/meal-planner", "/shopping-list", "/add-recipe", "/custom-meal-plan", "/group", "/admin"];
 const DARK_HERO_EXACT  = [];
@@ -13,6 +14,7 @@ const DARK_HERO_EXACT  = [];
 function Navbar() {
   const { user, token, login, logout, formatPrice, isMaintainer } = useAuth();
   const { addToast } = useToast();
+  const { dark, toggleTheme } = useTheme();
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const location  = useLocation();
   const navigate  = useNavigate();
@@ -110,6 +112,16 @@ function Navbar() {
           </ul>
 
           <div className="um-nav-user" style={{ marginRight: "-0.25rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            {/* Light / dark theme (Scope F1) */}
+            <button
+              type="button"
+              className="um-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+              title={dark ? "Light theme" : "Dark theme"}
+            >
+              {dark ? "☀︎" : "☾"}
+            </button>
             {/* Notification Bell */}
             {user && (
               <div ref={notifRef} style={{ position: "relative" }}>

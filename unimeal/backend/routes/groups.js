@@ -245,9 +245,11 @@ router.get("/:id/plan/:week_start", async (req, res) => {
     let pricesUpdatedAt = null;
     if (list) {
       items = (await pool.query(
-        `SELECT sli.id, sli.total_quantity, sli.unit, sli.estimated_cost, sli.is_checked, i.name, i.category
-           FROM shopping_list_items sli JOIN ingredients i ON i.id = sli.ingredient_id
-          WHERE sli.shopping_list_id = $1 ORDER BY i.category, i.name`,
+        `SELECT sli.id, sli.total_quantity, sli.unit, sli.estimated_cost, sli.is_checked, sli.custom_quantity,
+                COALESCE(i.name, sli.custom_name) AS name,
+                CASE WHEN sli.ingredient_id IS NULL THEN 'custom' ELSE i.category END AS category
+           FROM shopping_list_items sli LEFT JOIN ingredients i ON i.id = sli.ingredient_id
+          WHERE sli.shopping_list_id = $1 ORDER BY category, name`,
         [list.id]
       )).rows;
       pricesUpdatedAt = (await pool.query(

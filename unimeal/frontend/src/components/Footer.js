@@ -72,6 +72,8 @@ function Footer() {
           <h4 className="um-footer-col-title">Company</h4>
           <ul className="um-footer-links">
             <li><a href="#about" onClick={e => e.preventDefault()}>About</a></li>
+            <li><Link to="/privacy">Privacy Policy</Link></li>
+            <li><Link to="/terms">Terms of Use</Link></li>
             <li><a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram</a></li>
             <li><a href="https://twitter.com" target="_blank" rel="noreferrer">Twitter</a></li>
           </ul>

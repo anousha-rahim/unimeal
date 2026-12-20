@@ -11,7 +11,7 @@ const auth = require("../middleware/auth");
 // ==========================================
 router.post("/register", async (req, res) => {
   try {
-    const { email, password, display_name, is_vegetarian, is_vegan, is_gluten_free } = req.body;
+    const { email, password, display_name, is_vegetarian, is_vegan, is_gluten_free, accepted_terms } = req.body;
 
     // ACC-1 / ACC-2: required fields and a minimum password length, checked on the server too
     if (!email || !password || !display_name) {
@@ -19,6 +19,10 @@ router.post("/register", async (req, res) => {
     }
     if (String(password).length < 6) {
       return res.status(400).json({ error: "Password must be at least 6 characters." });
+    }
+    // SEC-6: the user must agree to the privacy policy and terms of use
+    if (accepted_terms !== true) {
+      return res.status(400).json({ error: "Please agree to the privacy policy and terms of use." });
     }
 
     // Check if email already exists
@@ -34,8 +38,8 @@ router.post("/register", async (req, res) => {
 
     // Insert the new user
     const result = await pool.query(
-      `INSERT INTO users (email, password_hash, display_name, is_vegetarian, is_vegan, is_gluten_free)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO users (email, password_hash, display_name, is_vegetarian, is_vegan, is_gluten_free, accepted_terms_at)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW())
        RETURNING id, email, display_name, is_vegetarian, is_vegan, is_gluten_free`,
       [email, password_hash, display_name, is_vegetarian || false, is_vegan || false, is_gluten_free || false]
     );

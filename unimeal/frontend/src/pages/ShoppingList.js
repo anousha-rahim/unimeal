@@ -5,7 +5,7 @@ import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
 import { formatPriceDate } from "../config/pricing";
-import { CATEGORY_META, formatQuantity } from "../config/shopping";
+import { CATEGORY_META, itemQuantityText } from "../config/shopping";
 
 
 function ShoppingList() {
@@ -30,6 +30,8 @@ function ShoppingList() {
   const [clearedSnapshot, setClearedSnapshot] = useState(null);
   const [showUndoClear, setShowUndoClear] = useState(false);
   const undoClearTimer = useRef(null);
+  const pendingClearPlan = useRef(null); // plan whose list is deleted once Undo expires
+  const [portions, setPortions] = useState(1);
 
   // Custom items
   const [showCustomForm, setShowCustomForm] = useState(false);
@@ -86,8 +88,10 @@ function ShoppingList() {
       setEstimatedTotal(res.data.estimated_total || 0);
       setPricesUpdatedAt(res.data.prices_updated_at || null);
       setShoppingListId(res.data.id);
+      setPortions(res.data.portions || 1);
     } catch {
       setItems([]);
+      setEstimatedTotal(0);
     }
   };
 
@@ -101,6 +105,7 @@ function ShoppingList() {
   const regenerate = async () => {
     setGenerating(true);
     try {
+      await commitPendingClear(); // a pending clear must not delete the new list
       let id = planId;
       if (!id) {
         const weekStart = getWeekStart();
@@ -130,58 +135,37 @@ function ShoppingList() {
     setGenerating(false);
   };
 
-  // Generate for MULTIPLE recipes
+  // This week's plan id, creating an empty plan if there is none yet,
+  // so recipes and custom items can be saved to a list (SHP-6)
+  const ensurePlanId = async () => {
+    if (planId) return planId;
+    const headers = { Authorization: `Bearer ${token}` };
+    const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/meal-plans`, { week_start: getWeekStart() }, { headers });
+    const id = res.data?.meal_plan?.id;
+    setPlanId(id);
+    return id;
+  };
+
+  // SHP-6: add the ingredients of the selected recipes to the saved list
   const generateForRecipes = async () => {
     if (selectedRecipes.length === 0) { addToast("Select at least one recipe", "info"); return; }
     setGenerating(true);
-    const newItems = [];
-    let total = 0;
-    for (const recipeId of selectedRecipes) {
-      try {
-        const res = await axios.post(
-          `${process.env.REACT_APP_API_URL}/api/shopping-lists/generate-for-recipe/${recipeId}`,
-          {},
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (res.data?.items) {
-          newItems.push(...res.data.items);
-          total += parseFloat(res.data.estimated_total || 0);
-        }
-      } catch {
-        const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
-        if (recipe?.ingredients) {
-          const fakeItems = recipe.ingredients.map((ing, i) => ({
-            id: `${recipeId}-${i}`,
-            name: ing.name,
-            total_quantity: ing.quantity,
-            unit: ing.unit,
-            category: "other",
-            is_checked: false,
-            estimated_cost: ing.price ? parseFloat(ing.price) : null,
-          }));
-          newItems.push(...fakeItems);
-          total += parseFloat(recipe.cost_per_serving || 0);
-        }
-      }
+    try {
+      await commitPendingClear();
+      const id = await ensurePlanId();
+      await axios.post(
+        `${process.env.REACT_APP_API_URL}/api/shopping-lists/${id}/recipes`,
+        { recipe_ids: selectedRecipes },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      await fetchShoppingList(id);
+      addToast(`Ingredients added for ${selectedRecipes.length} recipe${selectedRecipes.length > 1 ? "s" : ""}!`, "success");
+      setShowRecipePicker(false);
+      setSelectedRecipes([]);
+    } catch (err) {
+      addToast(err.response?.data?.error || "Could not add those recipes.", "error");
     }
-    // Merge with existing items (append, don't replace)
-    setItems(prev => {
-      const existing = [...prev];
-      newItems.forEach(ni => {
-        const dup = existing.find(e => e.name?.toLowerCase() === ni.name?.toLowerCase());
-        if (dup) {
-          dup.total_quantity = (parseFloat(dup.total_quantity) || 0) + (parseFloat(ni.total_quantity) || 0);
-        } else {
-          existing.push(ni);
-        }
-      });
-      return existing;
-    });
-    setEstimatedTotal(prev => prev + total);
-    addToast(`Ingredients added for ${selectedRecipes.length} recipe${selectedRecipes.length > 1 ? "s" : ""}!`, "success");
     setGenerating(false);
-    setShowRecipePicker(false);
-    setSelectedRecipes([]);
   };
 
   const toggleCheck = async (itemId) => {
@@ -207,51 +191,69 @@ function ShoppingList() {
     } catch {}
   };
 
-  // Clear list with undo
+  // SHP-7: clear the list. It disappears at once; the server copy is
+  // deleted when the 6-second Undo runs out (or sooner if the page closes).
+  const commitPendingClear = async () => {
+    const id = pendingClearPlan.current;
+    if (!id) return;
+    pendingClearPlan.current = null;
+    if (undoClearTimer.current) clearTimeout(undoClearTimer.current);
+    setShowUndoClear(false);
+    setClearedSnapshot(null);
+    try {
+      await axios.delete(`${process.env.REACT_APP_API_URL}/api/shopping-lists/${id}`,
+        { headers: { Authorization: `Bearer ${token}` } });
+    } catch {
+      addToast("Could not clear the list. Please try again.", "error");
+      fetchShoppingList(id);
+    }
+  };
+
   const handleClearConfirmed = () => {
     setShowClearConfirm(false);
-    const snapshot = [...items];
-    const snapTotal = estimatedTotal;
-    setClearedSnapshot({ items: snapshot, total: snapTotal });
+    setClearedSnapshot({ items: [...items], total: estimatedTotal });
     setItems([]);
     setEstimatedTotal(0);
-    setShoppingListId(null);
+    pendingClearPlan.current = planId;
     setShowUndoClear(true);
     if (undoClearTimer.current) clearTimeout(undoClearTimer.current);
-    undoClearTimer.current = setTimeout(() => {
-      setShowUndoClear(false);
-      setClearedSnapshot(null);
-    }, 6000);
+    undoClearTimer.current = setTimeout(commitPendingClear, 6000);
   };
 
   const undoClear = () => {
     if (!clearedSnapshot) return;
+    pendingClearPlan.current = null;
+    if (undoClearTimer.current) clearTimeout(undoClearTimer.current);
     setItems(clearedSnapshot.items);
     setEstimatedTotal(clearedSnapshot.total);
     setClearedSnapshot(null);
     setShowUndoClear(false);
-    if (undoClearTimer.current) clearTimeout(undoClearTimer.current);
   };
 
+  // Leaving the page during the Undo window still clears the list
+  const commitRef = useRef(commitPendingClear);
+  commitRef.current = commitPendingClear;
+  useEffect(() => () => { commitRef.current(); }, []);
+
   // Add custom items to list
-  const addCustomItems = () => {
+  const addCustomItems = async () => {
     const valid = customRows.filter(r => r.name.trim());
     if (!valid.length) { addToast("Add at least one item name", "info"); return; }
-    const newCustom = valid.map((r, i) => ({
-      id: `custom-${Date.now()}-${i}`,
-      name: r.name.trim(),
-      total_quantity: r.quantity || null,
-      unit: null,
-      category: "custom",
-      is_checked: false,
-      estimated_cost: r.price ? parseFloat(r.price) : null,
-    }));
-    setItems(prev => [...prev, ...newCustom]);
-    const addedTotal = valid.reduce((s, r) => s + (r.price ? parseFloat(r.price) : 0), 0);
-    setEstimatedTotal(prev => prev + addedTotal);
-    setCustomRows([{ name: "", quantity: "", price: "" }]);
-    setShowCustomForm(false);
-    addToast(`${newCustom.length} custom item${newCustom.length > 1 ? "s" : ""} added!`, "success");
+    try {
+      await commitPendingClear();
+      const id = await ensurePlanId();
+      await axios.post(
+        `${process.env.REACT_APP_API_URL}/api/shopping-lists/${id}/custom`,
+        { items: valid.map(r => ({ name: r.name.trim(), quantity: r.quantity, price: r.price })) },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      await fetchShoppingList(id);
+      setCustomRows([{ name: "", quantity: "", price: "" }]);
+      setShowCustomForm(false);
+      addToast(`${valid.length} custom item${valid.length > 1 ? "s" : ""} added!`, "success");
+    } catch (err) {
+      addToast(err.response?.data?.error || "Could not add those items.", "error");
+    }
   };
 
   const grouped = {};
@@ -531,9 +533,9 @@ function ShoppingList() {
                           flex: 1, fontFamily: "var(--um-serif)", fontSize: "1rem", color: "var(--um-ink)",
                           textDecoration: item.is_checked ? "line-through" : "none",
                         }}>{item.name}</span>
-                        {item.total_quantity && (
+                        {itemQuantityText(item) && (
                           <span className="um-shopping-item-qty" style={{ fontSize: "0.82rem", color: "var(--um-ink-mute)", flexShrink: 0 }}>
-                            {formatQuantity(item.total_quantity, item.unit)}
+                            {itemQuantityText(item)}
                           </span>
                         )}
                         {item.estimated_cost != null && (
@@ -549,7 +551,7 @@ function ShoppingList() {
 
               {/* Total */}
               <p style={{ fontSize: "0.82rem", color: "var(--um-ink-mute)", textAlign: "center", fontStyle: "italic", marginTop: "1rem" }}>
-                Estimated cost of raw ingredients in PKR{pricesUpdatedAt ? `, using prices last updated ${formatPriceDate(pricesUpdatedAt)}` : ""}. The per-serving cost on each recipe is an approximate guide.
+                Estimated cost in PKR{pricesUpdatedAt ? `, using prices last updated ${formatPriceDate(pricesUpdatedAt)}` : ""}. Quantities are {portions > 1 ? `${portions} servings` : "one serving"} of each planned meal, so the total matches your planner.
               </p>
               <div className="um-shopping-total-row" style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",

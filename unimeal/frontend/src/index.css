@@ -5494,3 +5494,7 @@
   .um-group-list-grid { grid-template-columns: 1fr !important; }
   .um-group-list-grid > div:last-child { position: static !important; }
 }
+
+/* Recipes page sections in dark mode. React writes inline colours as
+   rgb(...), so the [style*="#FAF5EC"] selectors above never match. */
+.um-dark .um-force-light section.um-browse-section { background: #b5a08c !important; }

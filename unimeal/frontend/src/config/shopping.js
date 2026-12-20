@@ -22,3 +22,10 @@ export function formatQuantity(quantity, unit) {
   if ((unit === "g" || unit === "ml") && n >= 1000) return `${trim(n / 1000)} ${unit === "g" ? "kg" : "L"}`;
   return `${trim(n)}${unit ? ` ${unit}` : ""}`;
 }
+
+// A list line's quantity: custom items carry free text ("2 packs")
+export function itemQuantityText(item) {
+  if (item.custom_quantity) return item.custom_quantity;
+  if (item.total_quantity == null) return "";
+  return formatQuantity(item.total_quantity, item.unit);
+}

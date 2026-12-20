@@ -44,11 +44,8 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotStep, setForgotStep] = useState("email"); // "email" | "sent" | "verify"
-  const [forgotEmail, setForgotEmail] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
-  const [forgotError, setForgotError] = useState("");
   const { login } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
@@ -82,6 +79,7 @@ function Login() {
     e.preventDefault();
     setError("");
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+    if (!agreedToTerms) { setError("Please agree to the privacy policy and terms of use."); return; }
     setLoading(true);
     try {
       const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/auth/register`, {
@@ -90,6 +88,7 @@ function Login() {
         is_vegetarian: isVegetarian,
         is_vegan: isVegan,
         is_gluten_free: isGlutenFree,
+        accepted_terms: agreedToTerms,
       });
       login(res.data.user, res.data.token);
       addToast("Welcome to UniMeal! Your kitchen awaits.", "success");
@@ -194,7 +193,7 @@ function Login() {
               <div style={{ textAlign: "right", marginTop: "-0.5rem", marginBottom: "0.25rem" }}>
                 <button
                   type="button"
-                  onClick={() => { setShowForgotModal(true); setForgotStep("email"); setForgotEmail(""); setVerificationCode(""); setForgotError(""); }}
+                  onClick={() => setShowForgotModal(true)}
                   style={{ background: "none", border: "none", color: "var(--um-terracotta)", fontSize: "0.82rem", cursor: "pointer", padding: 0, fontFamily: "var(--um-sans)", textDecoration: "underline", letterSpacing: "0.01em" }}
                 >
                   Forgot password?
@@ -285,6 +284,13 @@ function Login() {
                   </label>
                 </div>
               </div>
+              <label className="um-terms-check" style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.85rem", color: "var(--um-ink-mute)", lineHeight: 1.5, margin: "0.25rem 0 1rem", cursor: "pointer" }}>
+                <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} style={{ marginTop: "0.2rem", accentColor: "var(--um-terracotta)" }} />
+                <span>
+                  I agree to the <Link to="/privacy" target="_blank" rel="noreferrer" style={{ color: "var(--um-terracotta)" }}>privacy policy</Link> and <Link to="/terms" target="_blank" rel="noreferrer" style={{ color: "var(--um-terracotta)" }}>terms of use</Link>.
+                  UniMeal only stores your name, email, budget and dietary preferences.
+                </span>
+              </label>
               <button type="submit" className="um-btn um-btn-primary um-auth-submit-btn" disabled={loading}>
                 {loading ? "Setting up your kitchen..." : "Create Account"}
               </button>
@@ -328,133 +334,37 @@ function Login() {
             }}
           >
             {/* Header */}
-            <div style={{ marginBottom: "1.5rem" }}>
+            <div style={{ marginBottom: "1.25rem" }}>
               <p style={{ fontFamily: "var(--um-script)", fontSize: "1.6rem", color: "var(--um-terracotta)", lineHeight: 1, margin: "0 0 0.25rem" }}>
-                {forgotStep === "verify" ? "almost there" : "happens to everyone"}
+                happens to everyone
               </p>
               <h2 style={{ fontFamily: "var(--um-serif)", fontSize: "1.7rem", color: "var(--um-ink)", margin: 0 }}>
-                {forgotStep === "verify" ? "Enter your code" : "Reset password"}
+                Forgot your password?
               </h2>
             </div>
-
-            {forgotError && (
-              <div style={{ background: "rgba(185,90,58,0.1)", border: "1.5px solid var(--um-terracotta)", borderRadius: "6px", padding: "0.6rem 0.9rem", marginBottom: "1rem", color: "var(--um-terracotta)", fontSize: "0.85rem", fontFamily: "var(--um-sans)" }}>
-                {forgotError}
-              </div>
-            )}
-
-            {forgotStep === "email" && (
-              <>
-                <p style={{ fontSize: "0.9rem", color: "var(--um-ink-mute)", marginBottom: "1.25rem", lineHeight: 1.5, fontFamily: "var(--um-sans)" }}>
-                  Enter your email address and we'll send you a verification code.
-                </p>
-                <div className="um-form-field">
-                  <label className="um-form-label">Email address</label>
-                  <div className="um-form-input-wrap">
-                    <span className="um-form-input-icon">@</span>
-                    <input
-                      type="email"
-                      className="um-form-input"
-                      value={forgotEmail}
-                      onChange={e => setForgotEmail(e.target.value)}
-                      placeholder="you@university.ac.uk"
-                    />
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem" }}>
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotModal(false)}
-                    style={{ flex: 1, padding: "0.75rem", borderRadius: "999px", border: "2px solid rgba(42,30,18,0.2)", background: "transparent", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer", color: "var(--um-ink)", transition: "border-color 0.2s" }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!forgotEmail.trim() || !forgotEmail.includes("@")) {
-                        setForgotError("Please enter a valid email address.");
-                        return;
-                      }
-                      setForgotError("");
-                      setForgotStep("sent");
-                    }}
-                    style={{ flex: 1, padding: "0.75rem", borderRadius: "999px", border: "none", background: "var(--um-terracotta)", color: "var(--um-cream)", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer", transition: "background 0.2s" }}
-                  >
-                    Send code
-                  </button>
-                </div>
-              </>
-            )}
-
-            {forgotStep === "sent" && (
-              <>
-                <div style={{ textAlign: "center", padding: "1rem 0 1.25rem" }}>
-                  <div style={{ fontSize: "3rem", marginBottom: "0.75rem" }}>📬</div>
-                  <h3 style={{ fontFamily: "var(--um-serif)", fontSize: "1.3rem", color: "var(--um-ink)", margin: "0 0 0.5rem" }}>Verification code sent!</h3>
-                  <p style={{ fontSize: "0.88rem", color: "var(--um-ink-mute)", lineHeight: 1.55, fontFamily: "var(--um-sans)", margin: 0 }}>
-                    We've sent a 6-digit code to <strong style={{ color: "var(--um-ink)" }}>{forgotEmail}</strong>. Check your inbox and enter the code below.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { setForgotStep("verify"); setForgotError(""); }}
-                  style={{ width: "100%", marginTop: "0.5rem", padding: "0.8rem", borderRadius: "999px", border: "none", background: "var(--um-ink)", color: "var(--um-cream)", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer" }}
-                >
-                  Enter verification code →
-                </button>
-                <p style={{ textAlign: "center", marginTop: "1rem", fontSize: "0.8rem", color: "var(--um-ink-mute)", fontFamily: "var(--um-sans)" }}>
-                  Didn't get it?{" "}
-                  <button type="button" onClick={() => setForgotStep("email")} style={{ background: "none", border: "none", color: "var(--um-terracotta)", cursor: "pointer", fontSize: "0.8rem", textDecoration: "underline", padding: 0 }}>
-                    Re-enter email
-                  </button>
-                </p>
-              </>
-            )}
-
-            {forgotStep === "verify" && (
-              <>
-                <p style={{ fontSize: "0.88rem", color: "var(--um-ink-mute)", marginBottom: "1.25rem", lineHeight: 1.5, fontFamily: "var(--um-sans)" }}>
-                  Enter the 6-digit code sent to <strong style={{ color: "var(--um-ink)" }}>{forgotEmail}</strong>
-                </p>
-                <div className="um-form-field">
-                  <label className="um-form-label">Verification code</label>
-                  <div className="um-form-input-wrap">
-                    <span className="um-form-input-icon">🔑</span>
-                    <input
-                      type="text"
-                      className="um-form-input"
-                      value={verificationCode}
-                      onChange={e => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      placeholder="123456"
-                      maxLength={6}
-                      style={{ letterSpacing: "0.3em", fontWeight: 700, fontSize: "1.1rem" }}
-                    />
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem" }}>
-                  <button
-                    type="button"
-                    onClick={() => setForgotStep("sent")}
-                    style={{ flex: 1, padding: "0.75rem", borderRadius: "999px", border: "2px solid rgba(42,30,18,0.2)", background: "transparent", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer", color: "var(--um-ink)" }}
-                  >
-                    ← Back
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (verificationCode.length < 6) { setForgotError("Please enter the full 6-digit code."); return; }
-                      setForgotError("");
-                      addToast("Password reset link sent! Check your email.", "success");
-                      setShowForgotModal(false);
-                    }}
-                    style={{ flex: 1, padding: "0.75rem", borderRadius: "999px", border: "none", background: "var(--um-terracotta)", color: "var(--um-cream)", fontFamily: "var(--um-sans)", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer" }}
-                  >
-                    Verify code
-                  </button>
-                </div>
-              </>
-            )}
+            {/* Email reset needs a mail service, which this version does not have yet,
+                so we say so plainly instead of pretending to send a code. */}
+            <div style={{ fontFamily: "var(--um-sans)", fontSize: "0.92rem", color: "var(--um-ink-mute)", lineHeight: 1.65 }}>
+              <p style={{ margin: "0 0 0.85rem" }}>
+                Password reset by email isn't available in this version of UniMeal yet.
+              </p>
+              <ul style={{ margin: "0 0 0.85rem", paddingLeft: "1.2rem" }}>
+                <li style={{ marginBottom: "0.4rem" }}>
+                  <strong style={{ color: "var(--um-ink)" }}>Still signed in on another device?</strong> Go to Profile → Change password.
+                </li>
+                <li>
+                  <strong style={{ color: "var(--um-ink)" }}>Locked out?</strong> Contact the UniMeal team using the details at the bottom of the page and we'll help you get back in.
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              className="um-btn um-btn-primary"
+              onClick={() => setShowForgotModal(false)}
+              style={{ width: "100%", justifyContent: "center", marginTop: "0.5rem" }}
+            >
+              Back to sign in
+            </button>
 
             {/* Close X */}
             <button

@@ -6,7 +6,7 @@ import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
 import { formatPriceDate } from "../config/pricing";
-import { CATEGORY_META, formatQuantity } from "../config/shopping";
+import { CATEGORY_META, itemQuantityText } from "../config/shopping";
 
 // SRS 4.8 Group Kitchen (GRP-1 to GRP-5)
 const API = process.env.REACT_APP_API_URL;
@@ -260,7 +260,7 @@ function GroupKitchen() {
     const lines = [
       `${group.name}: shopping list for ${weekLabel(weekStart)}`,
       "",
-      ...list.items.map((i) => `• ${i.name}: ${formatQuantity(i.total_quantity, i.unit)} (${formatPrice(i.estimated_cost)})`),
+      ...list.items.map((i) => `• ${i.name}${itemQuantityText(i) ? `: ${itemQuantityText(i)}` : ""}${i.estimated_cost != null ? ` (${formatPrice(i.estimated_cost)})` : ""}`),
       "",
       `Total: ${formatPrice(list.estimated_total)}`,
       ...planData.split.map((s) => `${s.display_name}: ${formatPrice(s.share)}`),
@@ -575,7 +575,7 @@ function GroupKitchen() {
                                     }}
                                   >{item.is_checked ? "✓" : ""}</div>
                                   <span className="um-shopping-item-name" style={{ flex: 1, fontFamily: "var(--um-serif)", fontSize: "1rem", color: "var(--um-ink)", textDecoration: item.is_checked ? "line-through" : "none" }}>{item.name}</span>
-                                  <span className="um-shopping-item-qty" style={{ fontSize: "0.82rem", color: "var(--um-ink-mute)", flexShrink: 0 }}>{formatQuantity(item.total_quantity, item.unit)}</span>
+                                  <span className="um-shopping-item-qty" style={{ fontSize: "0.82rem", color: "var(--um-ink-mute)", flexShrink: 0 }}>{itemQuantityText(item)}</span>
                                   <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--um-ink)", flexShrink: 0, minWidth: 64, textAlign: "right" }}>{formatPrice(item.estimated_cost)}</span>
                                 </div>
                               ))}

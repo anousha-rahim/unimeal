@@ -487,7 +487,7 @@ function Recipes() {
     <div className="um-inner-page um-force-light">
 
       {/* ── HEADER (feast-finder style) ── */}
-      <section style={{ padding: "8rem 0 3rem", background: "#FAF5EC", position: "relative", overflow: "visible", "--um-ink": "#2A1E12", "--um-ink-soft": "rgba(42,30,18,0.78)", "--um-ink-mute": "rgba(42,30,18,0.58)", "--um-cream": "#F7EFD9", "--um-paper-deep": "#E8DABE", "--um-terracotta": "#B95A3A", "--um-mustard": "#DDA528", "--um-sage": "#7E8C5E" }}>
+      <section className="um-browse-section" style={{ padding: "8rem 0 3rem", background: "#FAF5EC", position: "relative", overflow: "visible", "--um-ink": "#2A1E12", "--um-ink-soft": "rgba(42,30,18,0.78)", "--um-ink-mute": "rgba(42,30,18,0.58)", "--um-cream": "#F7EFD9", "--um-paper-deep": "#E8DABE", "--um-terracotta": "#B95A3A", "--um-mustard": "#DDA528", "--um-sage": "#7E8C5E" }}>
         {/* Grainy texture */}
         <div style={{ position: "absolute", inset: 0, backgroundImage: "var(--um-noise)", backgroundSize: "240px 240px", opacity: 0.06, pointerEvents: "none" }} />
         <div className="um-container" style={{ position: "relative", zIndex: 1 }}>
@@ -519,6 +519,7 @@ function Recipes() {
             }}>
               <span style={{ color: "var(--um-ink-mute)", flexShrink: 0 }}>🔍</span>
               <input
+                className="um-search-input"
                 type="text" placeholder="Search lentils, pasta, midnight snacks…"
                 value={search}
                 onChange={e => { setSearch(e.target.value); setShowSuggestions(true); }}
@@ -664,7 +665,7 @@ function Recipes() {
       )}
 
       {/* ── RESULTS ── */}
-      <section style={{ padding: "0 0 7rem", background: "#FAF5EC", "--um-ink": "#2A1E12", "--um-ink-soft": "rgba(42,30,18,0.78)", "--um-ink-mute": "rgba(42,30,18,0.58)", "--um-cream": "#F7EFD9", "--um-paper-deep": "#E8DABE", "--um-terracotta": "#B95A3A", "--um-mustard": "#DDA528" }}>
+      <section className="um-browse-section" style={{ padding: "0 0 7rem", background: "#FAF5EC", "--um-ink": "#2A1E12", "--um-ink-soft": "rgba(42,30,18,0.78)", "--um-ink-mute": "rgba(42,30,18,0.58)", "--um-cream": "#F7EFD9", "--um-paper-deep": "#E8DABE", "--um-terracotta": "#B95A3A", "--um-mustard": "#DDA528" }}>
         <div className="um-container">
           {/* Count row */}
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", borderBottom: "2px dashed rgba(42,30,18,0.22)", paddingBottom: "1rem", marginBottom: "2.5rem", paddingTop: "2rem" }}>
