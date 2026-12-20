@@ -225,7 +225,7 @@ function RecipeFlipCard({ recipe, index, onSave, token }) {
       >
         {/* FRONT */}
         <div className="um-flip-face um-flip-front">
-          <div className="um-flip-image" style={{ height: "60%" }}>
+          <div className="um-flip-image" style={{ height: "56%", flexShrink: 0 }}>
             {recipe.image_url
               ? <img src={recipe.image_url} alt={recipe.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.7s ease" }} />
               : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "3rem" }}>🍽</div>
@@ -255,21 +255,21 @@ function RecipeFlipCard({ recipe, index, onSave, token }) {
             )}
           </div>
 
-          <div style={{ padding: "0.75rem 1rem", flex: 1, display: "flex", flexDirection: "column" }}>
+          <div style={{ padding: "0.75rem 1rem", flex: 1, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
             <p style={{ fontFamily: "var(--um-script)", fontSize: "1.4rem", color: "var(--um-terracotta)", lineHeight: 1, margin: 0 }}>
               recipe №{String(index + 1).padStart(2, "0")}
             </p>
-            <h3 style={{ fontFamily: "var(--um-serif)", fontSize: "1.2rem", color: "var(--um-ink)", margin: "0.2rem 0 0.35rem", lineHeight: 1.2 }}>
+            <h3 style={{ fontFamily: "var(--um-serif)", fontSize: "1.2rem", color: "var(--um-ink)", margin: "0.2rem 0 0.25rem", paddingBottom: "0.1em", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", flexShrink: 0 }}>
               {recipe.title}
             </h3>
             {recipe.description && (
-              <p style={{ fontSize: "0.82rem", color: "rgba(42,30,18,0.65)", margin: "0 0 0.5rem", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", flex: 1 }}>
+              <p style={{ fontSize: "0.82rem", color: "rgba(42,30,18,0.65)", margin: "0 0 0.5rem", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: recipe.title.length > 26 ? 1 : 2, WebkitBoxOrient: "vertical", overflow: "hidden", flexShrink: 0 }}>
                 {recipe.description}
               </p>
             )}
             <div style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
-              borderTop: "1px dashed rgba(42,30,18,0.22)", paddingTop: "0.5rem",
+              borderTop: "1px dashed rgba(42,30,18,0.22)", paddingTop: "0.5rem", marginTop: "auto",
               fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.18em", color: "var(--um-ink-mute)",
             }}>
               <span>⏱ {recipe.prep_time} min</span>
@@ -283,7 +283,7 @@ function RecipeFlipCard({ recipe, index, onSave, token }) {
           </div>
 
           {/* View Recipe on front */}
-          <div style={{ padding: "0 0.85rem 0.85rem" }}>
+          <div style={{ padding: "0 0.85rem 0.85rem", flexShrink: 0 }}>
             <button className="um-btn um-btn-primary" style={{ width: "100%", justifyContent: "center", fontSize: "0.82rem", padding: "0.5rem 1rem" }} onClick={handleView}>
               View Recipe →
             </button>
