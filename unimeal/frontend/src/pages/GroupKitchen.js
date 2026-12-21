@@ -7,6 +7,7 @@ import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
 import { formatPriceDate } from "../config/pricing";
 import { CATEGORY_META, itemQuantityText } from "../config/shopping";
+import { weekStartFor } from "../utils/week";
 
 // SRS 4.8 Group Kitchen (GRP-1 to GRP-5)
 const API = process.env.REACT_APP_API_URL;
@@ -48,18 +49,6 @@ const codeStyle = {
   padding: "0.35rem 0.4rem 0.35rem 0.7rem",
   display: "inline-block",
 };
-
-function weekStartFor(offset) {
-  const now = new Date();
-  const day = now.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() + diff + offset * 7);
-  const y = monday.getFullYear();
-  const m = String(monday.getMonth() + 1).padStart(2, "0");
-  const d = String(monday.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 function weekLabel(weekStart) {
   const monday = new Date(weekStart + "T00:00:00");
@@ -533,7 +522,7 @@ function GroupKitchen() {
                     <div style={{ fontSize: "3rem", marginBottom: "0.75rem", color: "var(--um-terracotta)" }}>🛍</div>
                     <h3 style={{ ...heading, fontSize: "1.3rem" }}>No shared list yet</h3>
                     <p style={{ fontSize: "0.9rem", margin: 0 }}>
-                      {hasCookedMeals ? "Build the list to combine every ingredient the group needs this week." : "Add meals to this week's plan first."}
+                      {hasCookedMeals ? "Build the list to combine every ingredient the group needs this week." : "Add meals to the plan above and their ingredients appear here."}
                     </p>
                   </div>
                 ) : (

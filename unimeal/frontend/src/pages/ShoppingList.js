@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
 import { formatPriceDate } from "../config/pricing";
 import { CATEGORY_META, itemQuantityText } from "../config/shopping";
+import { weekStartFor } from "../utils/week";
 
 
 function ShoppingList() {
@@ -49,14 +50,7 @@ function ShoppingList() {
     }
   }, [token]);
 
-  const getWeekStart = () => {
-    const now = new Date();
-    const day = now.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff);
-    return monday.toISOString().split("T")[0];
-  };
+  const getWeekStart = () => weekStartFor(0);
 
   const findPlanAndFetchList = async () => {
     try {
@@ -492,7 +486,7 @@ function ShoppingList() {
             <div style={{ textAlign: "center", padding: "4rem 2rem", color: "var(--um-ink-mute)" }}>
               <div style={{ fontSize: "3rem", marginBottom: "1rem", color: "var(--um-terracotta)" }}>🛍</div>
               <h3 style={{ fontFamily: "var(--um-serif)", fontSize: "1.4rem", color: "var(--um-ink)", marginBottom: "0.5rem" }}>Your shopping list is empty</h3>
-              <p style={{ fontSize: "0.9rem" }}>Click "Generate from Planner" above, pick some recipes, or add custom items.</p>
+              <p style={{ fontSize: "0.9rem" }}>Meals you add to this week's Planner appear here automatically. You can also pick some recipes or add custom items.</p>
             </div>
           ) : (
             <div className="um-shopping-wrap">

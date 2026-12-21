@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const router = express.Router();
 const pool = require("../config/db");
 const auth = require("../middleware/auth");
+const { rebuildGroupLists } = require("../db/shoppingSync");
 
 const MAX_MEMBERS = 6; // GRP-1: groups of 2 to 6
 
@@ -158,6 +159,8 @@ async function joinGroup(codeInput, req, res) {
     if (members.length >= MAX_MEMBERS) return res.status(400).json({ error: `This group is full (${MAX_MEMBERS} members).` });
 
     await pool.query("INSERT INTO group_members (group_id, user_id) VALUES ($1, $2)", [group.id, req.user.id]);
+    // One more person eats each shared meal: the shared lists grow to match
+    await rebuildGroupLists(group.id);
     // The unique index on group_members(user_id) also stops a race
     // where the same person joins two groups at once.
     res.status(201).json({ message: `You joined ${group.name}.`, group });
@@ -201,6 +204,8 @@ router.delete("/:id/members/:userId", async (req, res) => {
     if (targetId === group.created_by) {
       await pool.query("UPDATE groups SET created_by = $1 WHERE id = $2", [remaining[0].id, groupId]);
     }
+    // One fewer person eats each shared meal
+    await rebuildGroupLists(groupId);
     res.json({ message: leaving ? "You left the group." : "Member removed." });
   } catch (err) {
     console.error("Leave group error:", err.message);

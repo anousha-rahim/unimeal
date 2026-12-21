@@ -3,6 +3,7 @@ const router = express.Router();
 const pool = require("../config/db");
 const auth = require("../middleware/auth");
 const { findAccessiblePlan } = require("../db/access");
+const { syncSlotChange } = require("../db/shoppingSync");
 
 // All meal plan routes require login
 router.use(auth);
@@ -119,27 +120,42 @@ router.post("/:id/entries", async (req, res) => {
       return res.status(404).json({ error: "Meal plan not found." });
     }
 
-    // Check if the slot is already taken
-    const existing = await pool.query(
-      "SELECT id FROM meal_plan_entries WHERE meal_plan_id = $1 AND day_of_week = $2 AND meal_slot = $3",
-      [meal_plan_id, day_of_week, meal_slot]
-    );
-
-    if (existing.rows.length > 0) {
-      // Replace the existing entry
-      await pool.query(
-        "UPDATE meal_plan_entries SET recipe_id = $1, is_mess = $2 WHERE id = $3",
-        [recipe_id, is_mess, existing.rows[0].id]
+    // Change the slot and the week's shopping list together, with the plan
+    // row locked so two group members editing at once stay consistent
+    const client = await pool.connect();
+    let created = false;
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT id FROM meal_plans WHERE id = $1 FOR UPDATE", [plan.id]);
+      const existing = await client.query(
+        "SELECT id, recipe_id FROM meal_plan_entries WHERE meal_plan_id = $1 AND day_of_week = $2 AND meal_slot = $3",
+        [plan.id, day_of_week, meal_slot]
       );
-      res.json({ message: "Meal slot updated." });
-    } else {
-      // Insert new entry
-      await pool.query(
-        "INSERT INTO meal_plan_entries (meal_plan_id, recipe_id, day_of_week, meal_slot, is_mess) VALUES ($1, $2, $3, $4, $5)",
-        [meal_plan_id, recipe_id, day_of_week, meal_slot, is_mess]
-      );
-      res.status(201).json({ message: is_mess ? "Marked as a mess meal." : "Recipe added to meal plan." });
+      if (existing.rows.length > 0) {
+        // Replace the existing entry
+        await client.query(
+          "UPDATE meal_plan_entries SET recipe_id = $1, is_mess = $2 WHERE id = $3",
+          [recipe_id, is_mess, existing.rows[0].id]
+        );
+      } else {
+        await client.query(
+          "INSERT INTO meal_plan_entries (meal_plan_id, recipe_id, day_of_week, meal_slot, is_mess) VALUES ($1, $2, $3, $4, $5)",
+          [plan.id, recipe_id, day_of_week, meal_slot, is_mess]
+        );
+        created = true;
+      }
+      // SHP-1: the list follows the planner
+      await syncSlotChange(plan, existing.rows[0]?.recipe_id || null, recipe_id || null, client);
+      await client.query("COMMIT");
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw e;
+    } finally {
+      client.release();
     }
+
+    if (!created) res.json({ message: "Meal slot updated." });
+    else res.status(201).json({ message: is_mess ? "Marked as a mess meal." : "Recipe added to meal plan." });
   } catch (err) {
     console.error("Add entry error:", err.message);
     res.status(500).json({ error: "Server error." });
@@ -160,7 +176,23 @@ router.delete("/:id/entries/:entryId", async (req, res) => {
       return res.status(404).json({ error: "Meal plan not found." });
     }
 
-    await pool.query("DELETE FROM meal_plan_entries WHERE id = $1 AND meal_plan_id = $2", [entryId, id]);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT id FROM meal_plans WHERE id = $1 FOR UPDATE", [plan.id]);
+      const removed = await client.query(
+        "DELETE FROM meal_plan_entries WHERE id = $1 AND meal_plan_id = $2 RETURNING recipe_id",
+        [entryId, plan.id]
+      );
+      // SHP-1: the meal's ingredients come off the list too
+      if (removed.rows.length) await syncSlotChange(plan, removed.rows[0].recipe_id, null, client);
+      await client.query("COMMIT");
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw e;
+    } finally {
+      client.release();
+    }
     res.json({ message: "Entry removed." });
   } catch (err) {
     console.error("Delete entry error:", err.message);

@@ -7,71 +7,10 @@ const { findAccessiblePlan, planAccessSql } = require("../db/access");
 // All shopping list routes require login
 router.use(auth);
 
-// SHP-3: (quantity ÷ 100) × price per 100 g/ml, or quantity × price per item
-function itemCost(quantity, unit, pricePerUnit) {
-  if (pricePerUnit == null) return null;
-  const q = Number(quantity) || 0;
-  const p = Number(pricePerUnit);
-  const cost = unit === "each" ? q * p : (q / 100) * p;
-  return Math.round(cost * 100) / 100;
-}
-
-const round2 = (n) => Math.round(Number(n) * 100) / 100;
-
-// How many people eat each planned meal: 1 for a personal plan, every
-// member for a Group Kitchen plan. Each planned meal puts that many
-// servings of the recipe on the list, so the list total matches the
-// planner's weekly total (sum of cost per serving, PLN-7).
-async function portionsFor(plan) {
-  if (!plan.group_id) return 1;
-  const r = await pool.query("SELECT COUNT(*)::int AS n FROM group_members WHERE group_id = $1", [plan.group_id]);
-  return Math.max(1, r.rows[0].n);
-}
-
-// The plan's list, created empty if there is none yet
-async function ensureList(planId) {
-  await pool.query(
-    "INSERT INTO shopping_lists (meal_plan_id, estimated_total) VALUES ($1, 0) ON CONFLICT (meal_plan_id) DO NOTHING",
-    [planId]
-  );
-  const r = await pool.query("SELECT * FROM shopping_lists WHERE meal_plan_id = $1", [planId]);
-  return r.rows[0];
-}
-
-// SHP-3: the list total is the sum of the item costs
-async function recomputeTotal(listId) {
-  await pool.query(
-    `UPDATE shopping_lists
-        SET estimated_total = COALESCE((SELECT SUM(estimated_cost) FROM shopping_list_items WHERE shopping_list_id = $1), 0)
-      WHERE id = $1`,
-    [listId]
-  );
-}
-
-// Add ingredient lines to a list, merging with lines of the same
-// ingredient and unit already on it (SHP-2)
-async function addIngredientLines(listId, rows) {
-  for (const row of rows) {
-    const qty = round2(row.total_quantity);
-    const existing = await pool.query(
-      "SELECT id, total_quantity FROM shopping_list_items WHERE shopping_list_id = $1 AND ingredient_id = $2 AND unit = $3",
-      [listId, row.ingredient_id, row.unit]
-    );
-    if (existing.rows.length) {
-      const newQty = round2(Number(existing.rows[0].total_quantity) + qty);
-      await pool.query(
-        "UPDATE shopping_list_items SET total_quantity = $1, estimated_cost = $2 WHERE id = $3",
-        [newQty, itemCost(newQty, row.unit, row.price_per_unit), existing.rows[0].id]
-      );
-    } else {
-      await pool.query(
-        `INSERT INTO shopping_list_items (shopping_list_id, ingredient_id, total_quantity, unit, estimated_cost)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [listId, row.ingredient_id, qty, row.unit, itemCost(qty, row.unit, row.price_per_unit)]
-      );
-    }
-  }
-}
+const {
+  round2, portionsFor, ensureList, recomputeTotal, applyLines, planLines,
+} = require("../db/shoppingSync");
+const addIngredientLines = (listId, rows) => applyLines(listId, rows, 1);
 
 // ==========================================
 // POST /api/shopping-lists/generate/:mealPlanId
@@ -89,17 +28,7 @@ router.post("/generate/:mealPlanId", async (req, res) => {
     }
     const portions = await portionsFor(plan);
 
-    const ingredientsResult = await pool.query(
-      `SELECT ri.ingredient_id, i.price_per_unit, ri.unit,
-              SUM(ri.quantity * $2::numeric / GREATEST(r.servings, 1)) AS total_quantity
-         FROM meal_plan_entries mpe
-         JOIN recipes r             ON r.id = mpe.recipe_id
-         JOIN recipe_ingredients ri ON ri.recipe_id = mpe.recipe_id
-         JOIN ingredients i         ON i.id = ri.ingredient_id
-        WHERE mpe.meal_plan_id = $1 AND NOT COALESCE(mpe.is_mess, FALSE)
-        GROUP BY ri.ingredient_id, i.price_per_unit, ri.unit`,
-      [mealPlanId, portions]
-    );
+    const ingredientsResult = { rows: await planLines(mealPlanId, portions) };
 
     if (ingredientsResult.rows.length === 0) {
       return res.status(400).json({ error: "No recipes in this meal plan yet." });

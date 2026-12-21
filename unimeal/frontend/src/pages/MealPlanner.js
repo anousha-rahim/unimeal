@@ -5,6 +5,7 @@ import { useToast } from "../components/Toast";
 import Footer from "../components/Footer";
 import LoadingScreen from "../components/LoadingScreen";
 import { useEatingOutPrice, formatPriceDate } from "../config/pricing";
+import { weekStartFor } from "../utils/week";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const DAY_LABELS = { monday: "Mon", tuesday: "Tue", wednesday: "Wed", thursday: "Thu", friday: "Fri", saturday: "Sat", sunday: "Sun" };
@@ -36,14 +37,7 @@ function MealPlanner() {
     else setLoading(false);
   }, [token, weekOffset]);
 
-  const getWeekStart = () => {
-    const now = new Date();
-    const day = now.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff + weekOffset * 7);
-    return monday.toISOString().split("T")[0];
-  };
+  const getWeekStart = () => weekStartFor(weekOffset);
 
   const getWeekLabel = () => {
     const weekStart = getWeekStart();
