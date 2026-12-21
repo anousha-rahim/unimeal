@@ -318,7 +318,7 @@ function Home() {
           </div>
 
           <div className="um-stats-row">
-            <div className="um-stat"><span className="um-stat-num">25+</span><span className="um-stat-lbl">recipes</span></div>
+            <div className="um-stat"><span className="um-stat-num">90+</span><span className="um-stat-lbl">recipes</span></div>
             <div className="um-stat"><span className="um-stat-num">{formatPrice(1000)}</span><span className="um-stat-lbl">max per serving</span></div>
             <div className="um-stat"><span className="um-stat-num">5</span><span className="um-stat-lbl">cuisines</span></div>
           </div>
